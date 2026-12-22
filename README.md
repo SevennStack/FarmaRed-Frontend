@@ -10,14 +10,14 @@ Parte del proyecto **FarmaRed** — Sistema de gestión para una cadena de farma
 |---|---|---|---|
 | `main` | Versión estable entregable. No se trabaja directo aquí. | — | — |
 | `develop` | Integración del sprint. | `main` | `main` (vía release) |
-| `feature/FARM-XX-descripcion` | Una historia de usuario o tarea de Jira. | `develop` | `develop` (Pull Request) |
+| `feature/KAN-XX-descripcion` | Una historia de usuario o tarea de Jira. | `develop` | `develop` (Pull Request) |
 | `release/vX.Y.Z` | Preparación de una entrega. | `develop` | `main` y `develop` |
-| `hotfix/FARM-XX-descripcion` | Corrección urgente sobre lo entregado. | `main` | `main` y `develop` |
+| `hotfix/KAN-XX-descripcion` | Corrección urgente sobre lo entregado. | `main` | `main` y `develop` |
 
 ### Reglas
 - Nunca hacer push directo a `main` ni a `develop`: todo entra por Pull Request revisado por al menos otro integrante.
 - No reescribir historial (`push --force`) en `main` ni `develop`.
-- Ramas y commits incluyen la clave de Jira, p. ej. `feature/FARM-12-registro-lote` y `FARM-12: registrar lote con fecha de vencimiento`.
+- Ramas y commits incluyen la clave de Jira, p. ej. `feature/KAN-12-registro-lote` y `KAN-12: registrar lote con fecha de vencimiento`.
 - Una historia pasa a **Hecho** solo con criterios de aceptación cumplidos, pruebas unitarias y pipeline de Jenkins en verde.
 - No subir compilados, `.env`, credenciales ni contraseñas reales.
 
@@ -25,9 +25,36 @@ Parte del proyecto **FarmaRed** — Sistema de gestión para una cadena de farma
 ```bash
 git checkout develop
 git pull
-git checkout -b feature/FARM-XX-descripcion
+git checkout -b feature/KAN-XX-descripcion
 # ...cambios...
-git commit -m "FARM-XX: descripción clara"
-git push -u origin feature/FARM-XX-descripcion
+git commit -m "KAN-XX: descripción clara"
+git push -u origin feature/KAN-XX-descripcion
 # abrir Pull Request hacia develop
 ```
+
+## Ejecutar en local
+
+Necesitas Node 22.22.3 o superior, o Node 24.15 o superior. La API debe estar corriendo.
+
+```bash
+npm ci
+npm start
+```
+
+La aplicación abre en http://localhost:4200. La pantalla inicial indica si la API responde.
+
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Levanta la aplicación para desarrollo. |
+| `npm test -- --watch=false` | Ejecuta las pruebas una vez. |
+| `npm run build` | Compila la aplicación en `dist/`. |
+
+La dirección de la API se cambia en `src/environments/`.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `src/app/componentes/` | Pantallas, una carpeta por módulo. |
+| `src/app/servicios/` | Llamadas a la API. Los componentes no la llaman directamente. |
+| `src/environments/` | Dirección de la API en desarrollo y en la versión compilada. |
