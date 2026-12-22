@@ -25,6 +25,7 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/comfortaa/index.css",
               "src/styles.css"
             ]
           },
