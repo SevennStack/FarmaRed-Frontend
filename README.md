@@ -6,15 +6,16 @@ Parte del proyecto **FarmaRed** — Sistema de gestión para una cadena de farma
 
 ## Flujo de trabajo (Git Flow)
 
-| Rama | Propósito | Nace de | Se integra en |
-|---|---|---|---|
-| `main` | Versión estable entregable. No se trabaja directo aquí. | — | — |
-| `develop` | Integración del sprint. | `main` | `main` (vía release) |
-| `feature/KAN-XX-descripcion` | Una historia de usuario o tarea de Jira. | `develop` | `develop` (Pull Request) |
-| `release/vX.Y.Z` | Preparación de una entrega. | `develop` | `main` y `develop` |
-| `hotfix/KAN-XX-descripcion` | Corrección urgente sobre lo entregado. | `main` | `main` y `develop` |
+| Rama                         | Propósito                                               | Nace de   | Se integra en            |
+| ---------------------------- | ------------------------------------------------------- | --------- | ------------------------ |
+| `main`                       | Versión estable entregable. No se trabaja directo aquí. | —         | —                        |
+| `develop`                    | Integración del sprint.                                 | `main`    | `main` (vía release)     |
+| `feature/KAN-XX-descripcion` | Una historia de usuario o tarea de Jira.                | `develop` | `develop` (Pull Request) |
+| `release/vX.Y.Z`             | Preparación de una entrega.                             | `develop` | `main` y `develop`       |
+| `hotfix/KAN-XX-descripcion`  | Corrección urgente sobre lo entregado.                  | `main`    | `main` y `develop`       |
 
 ### Reglas
+
 - Nunca hacer push directo a `main` ni a `develop`: todo entra por Pull Request revisado por al menos otro integrante.
 - No reescribir historial (`push --force`) en `main` ni `develop`.
 - Ramas y commits incluyen la clave de Jira, p. ej. `feature/KAN-12-registro-lote` y `KAN-12: registrar lote con fecha de vencimiento`.
@@ -22,6 +23,7 @@ Parte del proyecto **FarmaRed** — Sistema de gestión para una cadena de farma
 - No subir compilados, `.env`, credenciales ni contraseñas reales.
 
 ### Inicio rápido
+
 ```bash
 git checkout develop
 git pull
@@ -43,18 +45,23 @@ npm start
 
 La aplicación abre en http://localhost:4200. La pantalla inicial indica si la API responde.
 
-| Comando | Qué hace |
-|---|---|
-| `npm start` | Levanta la aplicación para desarrollo. |
-| `npm test -- --watch=false` | Ejecuta las pruebas una vez. |
-| `npm run build` | Compila la aplicación en `dist/`. |
+| Comando                     | Qué hace                               |
+| --------------------------- | -------------------------------------- |
+| `npm start`                 | Levanta la aplicación para desarrollo. |
+| `npm test -- --watch=false` | Ejecuta las pruebas una vez.           |
+| `npm run build`             | Compila la aplicación en `dist/`.      |
 
 La dirección de la API se cambia en `src/environments/`.
 
 ## Estructura
 
-| Carpeta | Contenido |
-|---|---|
-| `src/app/componentes/` | Pantallas, una carpeta por módulo. |
-| `src/app/servicios/` | Llamadas a la API. Los componentes no la llaman directamente. |
-| `src/environments/` | Dirección de la API en desarrollo y en la versión compilada. |
+| Carpeta                        | Contenido                                                               |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `src/app/componentes/`         | Pantallas, una carpeta por módulo.                                      |
+| `src/app/componentes/comunes/` | Campo, aviso, dibujos y panel de detalle, que usan todas las pantallas. |
+| `src/app/servicios/`           | Llamadas a la API. Los componentes no la llaman directamente.           |
+| `src/environments/`            | Dirección de la API en desarrollo y en la versión compilada.            |
+
+## Diseño
+
+Los colores, botones, campos y tablas están en `src/styles.css`. La pantalla `/guia-visual` muestra cada pieza. Antes de crear una nueva, revisa si ya existe ahí.
