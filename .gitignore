@@ -1,0 +1,18 @@
+# Angular / Node
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+npm-debug.log*
+yarn-error.log*
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+# Entorno y secretos
+.env
+src/environments/environment.local.ts
+# SO
+.DS_Store
+Thumbs.db
