@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { NOMBRES_DE_ROL, opcionesDe } from '../../opciones';
 import { AutenticacionService } from '../../servicios/autenticacion.service';
@@ -12,7 +12,10 @@ import { AutenticacionService } from '../../servicios/autenticacion.service';
   styleUrl: './estructura.css',
 })
 export class Estructura {
-  protected readonly sesion = inject(AutenticacionService).sesion;
+  private readonly autenticacion = inject(AutenticacionService);
+  private readonly router = inject(Router);
+
+  protected readonly sesion = this.autenticacion.sesion;
   protected readonly nombresDeRol = NOMBRES_DE_ROL;
   protected readonly opciones = computed(() => [
     { texto: 'Inicio', ruta: '/' },
@@ -20,4 +23,8 @@ export class Estructura {
   ]);
   /** Solo cuenta en pantallas angostas; en las anchas el menú siempre se ve. */
   protected readonly menuAbierto = signal(false);
+
+  protected cerrarSesion(): void {
+    this.autenticacion.cerrar().subscribe(() => this.router.navigateByUrl('/inicio-sesion'));
+  }
 }

@@ -1,0 +1,104 @@
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { environment } from '../environments/environment';
+import { routes } from './app.routes';
+import { conSesion } from './pruebas';
+import { AutenticacionService } from './servicios/autenticacion.service';
+import { tokenInterceptor } from './servicios/token.interceptor';
+
+describe('Rutas y sesión', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(withInterceptors([tokenInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+  });
+
+  const direccion = () => TestBed.inject(Router).url;
+
+  // HU-02 C2
+  it('pide iniciar sesión al escribir la dirección de una pantalla interna', async () => {
+    // Dada una persona sin sesión, cuando escribe la dirección de una pantalla interna
+    await RouterTestingHarness.create('/usuarios');
+
+    // Entonces llega al inicio de sesión
+    expect(direccion()).toBe('/inicio-sesion');
+  });
+
+  it('lleva al inicio a quien ya inició sesión', async () => {
+    // Dado un cajero con sesión
+    conSesion('CAJERO');
+
+    // Cuando abre el inicio de sesión
+    await RouterTestingHarness.create('/inicio-sesion');
+
+    // Entonces llega a la pantalla de inicio
+    expect(direccion()).toBe('/');
+  });
+
+  // HU-02 C1
+  it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {
+    // Dado un cajero con sesión en la pantalla de inicio
+    conSesion('CAJERO');
+    const pantalla = await RouterTestingHarness.create('/');
+    const http = TestBed.inject(HttpTestingController);
+
+    // Cuando cierra la sesión
+    pantalla
+      .routeNativeElement!.querySelector<HTMLButtonElement>('header .usuario button')!
+      .click();
+    const cierre = http.expectOne(`${environment.apiUrl}/autenticacion/cierre`);
+
+    // Entonces se anula su token y ya no puede abrir las pantallas internas
+    expect(cierre.request.headers.get('Authorization')).toBe('Bearer token');
+    cierre.flush(null);
+    await pantalla.fixture.whenStable();
+    expect(direccion()).toBe('/inicio-sesion');
+
+    await pantalla.navigateByUrl('/');
+    expect(direccion()).toBe('/inicio-sesion');
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('vuelve al inicio de sesión cuando la API rechaza el token', async () => {
+    // Dado un cajero con sesión en la pantalla de inicio
+    conSesion('CAJERO');
+    const pantalla = await RouterTestingHarness.create('/');
+
+    // Cuando la API responde que su token no es válido
+    TestBed.inject(HttpClient)
+      .get(`${environment.apiUrl}/productos`)
+      .subscribe({ error: () => undefined });
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.apiUrl}/productos`)
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await pantalla.fixture.whenStable();
+
+    // Entonces se borra su sesión y vuelve al inicio de sesión
+    expect(TestBed.inject(AutenticacionService).sesion()).toBeNull();
+    expect(direccion()).toBe('/inicio-sesion');
+  });
+
+  it('no envía el token a otros sitios', () => {
+    // Dado un cajero con sesión
+    conSesion('CAJERO');
+
+    // Cuando se hace una solicitud a otro sitio
+    TestBed.inject(HttpClient).get('https://otro-sitio.test/datos').subscribe();
+
+    const solicitud = TestBed.inject(HttpTestingController).expectOne(
+      'https://otro-sitio.test/datos',
+    );
+
+    // Entonces no lleva el token
+    expect(solicitud.request.headers.has('Authorization')).toBe(false);
+  });
+});
