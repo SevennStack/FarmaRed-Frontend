@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 
 import { ProductosService } from '../../../servicios/productos.service';
 import { Aviso } from '../../comunes/aviso';
@@ -19,6 +21,11 @@ import { dibujoDe, tonoDe } from '../dibujo-de-producto';
 export class FormularioProducto extends PantallaFormulario {
   private readonly productos = inject(ProductosService);
 
+  /** Sugiere las categorías que ya se usan, para no escribirlas de dos formas. */
+  protected readonly categorias = toSignal(
+    this.productos.consultarCategorias().pipe(catchError(() => of([]))),
+    { initialValue: [] },
+  );
   // Aquí solo se revisa que los números estén bien escritos. Las reglas las comprueba la API
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     codigo: ['', [obligatorio, Validators.maxLength(30)]],

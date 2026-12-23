@@ -34,7 +34,12 @@
           etiqueta="Categoría"
           [error]="errorDe(formulario.controls.categoria)"
         >
-          <input id="categoria" formControlName="categoria" autocomplete="off" />
+          <input id="categoria" formControlName="categoria" autocomplete="off" list="categorias" />
+          <datalist id="categorias">
+            @for (categoria of categorias(); track categoria) {
+              <option [value]="categoria"></option>
+            }
+          </datalist>
         </app-campo>
       </div>
       <div class="fila">
