@@ -1,4 +1,7 @@
+import { Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { map } from 'rxjs';
 
 type Detalle = { requiredLength: number };
 
@@ -22,6 +25,13 @@ export function errorDe(control: AbstractControl): string {
   }
   const [tipo, detalle] = Object.entries(control.errors)[0];
   return MENSAJES[tipo]?.(detalle as never) ?? 'Revisa este campo.';
+}
+
+/** Lo que hay escrito en el formulario, para la vista previa. */
+export function datosDe<T extends FormGroup>(formulario: T): Signal<ReturnType<T['getRawValue']>> {
+  return toSignal(formulario.valueChanges.pipe(map(() => formulario.getRawValue())), {
+    initialValue: formulario.getRawValue(),
+  });
 }
 
 /** Comprueba todos los campos y lleva el foco al primero con error. */
