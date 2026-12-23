@@ -1,0 +1,98 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Registrar usuario</h1>
+  </div>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <app-campo
+        para="nombreCompleto"
+        etiqueta="Nombre completo"
+        [error]="errorDe(formulario.controls.nombreCompleto)"
+      >
+        <input id="nombreCompleto" formControlName="nombreCompleto" autocomplete="off" />
+      </app-campo>
+      <div class="fila">
+        <app-campo
+          para="nombreUsuario"
+          etiqueta="Usuario"
+          ayuda="Con este nombre inicia sesión."
+          [error]="errorDe(formulario.controls.nombreUsuario)"
+        >
+          <input
+            id="nombreUsuario"
+            formControlName="nombreUsuario"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+        </app-campo>
+        <app-campo
+          para="contrasena"
+          etiqueta="Contraseña"
+          ayuda="8 caracteres o más."
+          [error]="errorDe(formulario.controls.contrasena)"
+        >
+          <input
+            id="contrasena"
+            type="password"
+            formControlName="contrasena"
+            autocomplete="new-password"
+          />
+        </app-campo>
+      </div>
+      <div class="fila">
+        <app-campo para="rol" etiqueta="Rol" [error]="errorDe(formulario.controls.rol)">
+          <select id="rol" formControlName="rol">
+            <option value="" disabled>Elige un rol</option>
+            @for (rol of roles; track rol[0]) {
+              <option [value]="rol[0]">{{ rol[1] }}</option>
+            }
+          </select>
+        </app-campo>
+        @if (formulario.controls.sucursalId.enabled) {
+          <app-campo
+            para="sucursalId"
+            etiqueta="Sucursal"
+            [error]="errorDe(formulario.controls.sucursalId)"
+          >
+            <select id="sucursalId" formControlName="sucursalId">
+              <option [ngValue]="null" disabled>Elige una sucursal</option>
+              @for (sucursal of sucursales(); track sucursal.id) {
+                <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
+              }
+            </select>
+          </app-campo>
+        }
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Registrar usuario</button>
+        <a class="boton boton-secundario" routerLink="/usuarios">Cancelar</a>
+      </div>
+    </form>
+    @let rol = vista().rol;
+    <app-vitrina>
+      <app-ilustracion dibujo="persona" [tono]="rol ? tonosDeRol[rol] : 'gris'" [escala]="1.6" />
+      <p>Vista previa</p>
+      <div>
+        <h2>{{ vista().nombreCompleto || 'Nombre completo' }}</h2>
+        <p>{{ vista().nombreUsuario || 'Usuario' }}</p>
+      </div>
+      <dl class="ficha">
+        <div>
+          <dt>Rol</dt>
+          <dd>{{ rol ? nombresDeRol[rol] : 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Sucursal</dt>
+          <dd>{{ sucursalElegida() }}</dd>
+        </div>
+      </dl>
+      @if (rol) {
+        <app-permisos [rol]="rol" />
+      }
+    </app-vitrina>
+  </div>
+</div>

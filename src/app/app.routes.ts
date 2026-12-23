@@ -37,6 +37,14 @@ export const routes: Routes = [
         path: '',
         canActivateChild: [conRolPermitido],
         children: [
+          {
+            path: 'usuarios/nuevo',
+            title: 'Registrar usuario - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/autenticacion/formulario-usuario/formulario-usuario').then(
+                (m) => m.FormularioUsuario,
+              ),
+          },
           ...OPCIONES.map((opcion) => ({
             path: opcion.ruta.slice(1),
             title: `${opcion.texto} - FarmaRed`,
