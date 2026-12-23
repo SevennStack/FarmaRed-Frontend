@@ -4,6 +4,12 @@ import { Estructura } from './componentes/estructura/estructura';
 
 export const routes: Routes = [
   {
+    path: 'inicio-sesion',
+    title: 'Inicia sesión - FarmaRed',
+    loadComponent: () =>
+      import('./componentes/autenticacion/inicio-sesion/inicio-sesion').then((m) => m.InicioSesion),
+  },
+  {
     path: '',
     component: Estructura,
     children: [

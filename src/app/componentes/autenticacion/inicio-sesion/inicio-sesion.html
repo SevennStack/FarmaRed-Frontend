@@ -1,0 +1,43 @@
+<div class="fondo"><img src="ilustraciones/estantes.svg" alt="" /></div>
+
+<div class="marca">
+  <img class="logo" src="marca/farmared-horizontal-blanco.svg" alt="FarmaRed" />
+  <p>Todas las sucursales en una sola red</p>
+</div>
+
+<main>
+  <form [formGroup]="formulario" (ngSubmit)="iniciar()" novalidate>
+    <h1>Inicia sesión</h1>
+    @if (error()) {
+      <app-aviso tipo="error">{{ error() }}</app-aviso>
+    }
+    <app-campo
+      para="nombreUsuario"
+      etiqueta="Usuario"
+      [error]="errorDe(formulario.controls.nombreUsuario)"
+    >
+      <input
+        id="nombreUsuario"
+        formControlName="nombreUsuario"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+      />
+    </app-campo>
+    <app-campo
+      para="contrasena"
+      etiqueta="Contraseña"
+      [error]="errorDe(formulario.controls.contrasena)"
+    >
+      <input
+        id="contrasena"
+        type="password"
+        formControlName="contrasena"
+        autocomplete="current-password"
+      />
+    </app-campo>
+    <button type="submit" class="boton" [disabled]="enviando()">
+      {{ enviando() ? 'Iniciando sesión' : 'Iniciar sesión' }}
+    </button>
+  </form>
+</main>
