@@ -423,3 +423,8 @@ select[aria-invalid='true'] {
     transition: none !important;
   }
 }
+
+/* El inicio tiene un encabezado más alto */
+app-estructura:has(app-inicio) {
+  --alto-del-fondo: 26rem;
+}

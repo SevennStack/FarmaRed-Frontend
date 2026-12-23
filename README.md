@@ -43,7 +43,7 @@ npm ci
 npm start
 ```
 
-La aplicación abre en http://localhost:4200. La pantalla inicial indica si la API responde.
+La aplicación abre en http://localhost:4200. Inicia sesión con un usuario de ejemplo, que están en `db/README.md` del backend.
 
 | Comando                     | Qué hace                               |
 | --------------------------- | -------------------------------------- |

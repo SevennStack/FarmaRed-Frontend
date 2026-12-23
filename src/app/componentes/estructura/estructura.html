@@ -21,7 +21,7 @@
   <div id="menu" class="menu" [class.abierto]="menuAbierto()">
     <nav aria-label="Menú principal">
       <ul>
-        @for (opcion of opciones; track opcion.ruta) {
+        @for (opcion of opciones(); track opcion.ruta) {
           <li>
             <a
               [routerLink]="opcion.ruta"
@@ -35,6 +35,17 @@
         }
       </ul>
     </nav>
+    @if (sesion(); as usuario) {
+      <div class="usuario">
+        <p>
+          <strong>{{ usuario.nombreCompleto }}</strong>
+          <span>
+            {{ nombresDeRol[usuario.rol]
+            }}{{ usuario.sucursal ? ', sucursal ' + usuario.sucursal : '' }}
+          </span>
+        </p>
+      </div>
+    }
   </div>
 </header>
 

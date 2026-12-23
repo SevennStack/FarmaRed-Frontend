@@ -1,42 +1,27 @@
+import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
-import { environment } from '../../../environments/environment';
+import { conSesion } from '../../pruebas';
 import { Inicio } from './inicio';
 
 describe('Inicio', () => {
-  let fixture: ComponentFixture<Inicio>;
-  let http: HttpTestingController;
-
-  const texto = () => fixture.nativeElement.querySelector('[role=status]').textContent;
-
-  beforeEach(() => {
+  it('saluda al usuario y muestra solo sus opciones', async () => {
+    // Dado un cajero con sesión
+    conSesion('CAJERO');
     TestBed.configureTestingModule({
-      imports: [Inicio],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient()],
     });
-    http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(Inicio);
-  });
 
-  afterEach(() => http.verify());
-
-  it('indica que la API responde', async () => {
-    // Dada la pantalla de inicio, cuando la API responde
-    http.expectOne(`${environment.apiUrl}/estado`).flush({ estado: 'activo' });
+    // Cuando abre la pantalla de inicio
+    const fixture = TestBed.createComponent(Inicio);
     await fixture.whenStable();
 
-    // Entonces indica que funciona
-    expect(texto()).toContain('responde correctamente');
-  });
-
-  it('indica el error cuando la API no responde', async () => {
-    // Dada la pantalla de inicio, cuando la API no responde
-    http.expectOne(`${environment.apiUrl}/estado`).error(new ProgressEvent('error'));
-    await fixture.whenStable();
-
-    // Entonces indica que no se pudo conectar
-    expect(texto()).toContain('No se pudo conectar');
+    // Entonces ve su nombre y solo las opciones de su rol
+    const pantalla: HTMLElement = fixture.nativeElement;
+    expect(pantalla.querySelector('h1')?.textContent).toContain('Juan Pérez');
+    expect(
+      [...pantalla.querySelectorAll('li')].map((opcion) => opcion.textContent?.trim()),
+    ).toEqual(['Nueva venta', 'Cierre de turno']);
   });
 });

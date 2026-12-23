@@ -1,0 +1,91 @@
+.titulo {
+  min-height: 12rem;
+  color: #fff;
+}
+
+.saludo {
+  display: grid;
+  gap: 1.25rem;
+  flex: 1 1 20rem;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* Cada opción es un tramo del mostrador: el dibujo sobre el estante y su nombre debajo */
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  grid-auto-rows: 1fr auto;
+  column-gap: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+li,
+li a {
+  display: grid;
+  grid-row: span 2;
+  grid-template: subgrid / minmax(0, 1fr);
+}
+
+li a {
+  color: inherit;
+  text-decoration: none;
+}
+
+li a:focus-visible {
+  outline-offset: -0.25rem;
+}
+
+li a:hover .dibujo {
+  background: var(--menta);
+}
+
+li strong {
+  color: var(--petroleo);
+  font-size: 1.125rem;
+}
+
+li a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dibujo {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  min-height: 9.5rem;
+  padding: 1.25rem 1rem 0;
+  background: var(--menta-suave);
+  border-bottom: 0.5rem solid var(--menta);
+}
+
+.texto {
+  display: grid;
+  align-content: start;
+  padding: 0.875rem 1.25rem 1.125rem;
+}
+
+.con-detalle {
+  align-items: stretch;
+}
+
+@media (max-width: 56rem) {
+  .titulo {
+    min-height: 0;
+    padding: 0.5rem 0 1rem;
+  }
+
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

@@ -128,6 +128,19 @@ nav a.actual {
   font-weight: 700;
 }
 
+.usuario {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.usuario p {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
 main {
   min-width: 0;
   padding: 0 var(--margen) 3rem;
@@ -186,6 +199,16 @@ main:focus {
 
   nav ul {
     display: grid;
+  }
+
+  .usuario {
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--menta);
+  }
+
+  .usuario .boton {
+    flex: none;
   }
 
   .arriba::after {
