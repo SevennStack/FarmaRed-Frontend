@@ -44,6 +44,30 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/');
   });
 
+  // HU-03 C1
+  it('muestra el aviso al abrir una pantalla de otro rol', async () => {
+    // Dado un bodeguero con sesión
+    conSesion('BODEGUERO');
+
+    // Cuando abre una pantalla del administrador general
+    const pantalla = await RouterTestingHarness.create('/usuarios');
+
+    // Entonces ve el aviso de que no tiene permiso
+    expect(direccion()).toBe('/sin-permiso');
+    expect(pantalla.routeNativeElement?.textContent).toContain('No tienes permiso');
+  });
+
+  it('abre las pantallas del rol', async () => {
+    // Dado un bodeguero con sesión
+    conSesion('BODEGUERO');
+
+    // Cuando abre una pantalla de su rol
+    await RouterTestingHarness.create('/traslados');
+
+    // Entonces la ve
+    expect(direccion()).toBe('/traslados');
+  });
+
   // HU-02 C1
   it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {
     // Dado un cajero con sesión en la pantalla de inicio

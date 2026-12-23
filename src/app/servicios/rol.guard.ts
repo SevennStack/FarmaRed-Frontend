@@ -1,0 +1,15 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+
+import { OPCIONES } from '../opciones';
+import { AutenticacionService } from './autenticacion.service';
+
+/** Deja pasar solo si la pantalla pertenece a una opción del rol. La API vuelve a comprobarlo. */
+export const conRolPermitido: CanActivateFn = (_ruta, estado) => {
+  const rol = inject(AutenticacionService).sesion()?.rol;
+  const seccion = '/' + estado.url.split(/[/?#]/)[1];
+  const permitida = OPCIONES.some(
+    (opcion) => opcion.ruta === seccion && !!rol && opcion.roles.includes(rol),
+  );
+  return permitida || inject(Router).parseUrl('/sin-permiso');
+};
