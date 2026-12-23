@@ -52,6 +52,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'productos/:id/modificar',
+            title: 'Modificar producto - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/formulario-producto/formulario-producto').then(
+                (m) => m.FormularioProducto,
+              ),
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>

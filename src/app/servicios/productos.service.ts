@@ -36,4 +36,8 @@ export class ProductosService {
   registrar(datos: SolicitudProducto): Observable<Producto> {
     return this.http.post<Producto>(this.ruta, datos);
   }
+
+  modificar(id: number, datos: SolicitudProducto): Observable<Producto> {
+    return this.http.put<Producto>(`${this.ruta}/${id}`, datos);
+  }
 }

@@ -99,6 +99,7 @@ describe('Productos', () => {
 
     // Entonces el detalle muestra el segundo
     expect(detalle.querySelector('h2')?.textContent).toBe('Paracetamol');
+    expect(detalle.querySelector('a')?.getAttribute('href')).toBe('/productos/2/modificar');
     expect(pantalla().querySelector('.elegida')?.textContent).toContain('MED-002');
   });
 });
