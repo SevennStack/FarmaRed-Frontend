@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
 import { elegir, enviar, errorEn, escribir } from '../../../pruebas';
@@ -110,5 +110,52 @@ describe('FormularioUsuario al registrar', () => {
     // Entonces la sucursal no se muestra ni se envía
     expect(fixture.nativeElement.querySelector('#sucursalId')).toBeNull();
     expect(http.expectOne(ruta).request.body.sucursalId).toBeNull();
+  });
+});
+
+describe('FormularioUsuario al modificar', () => {
+  // HU-05 C1
+  it('carga los datos y guarda la sucursal nueva sin cambiar la contraseña', async () => {
+    // Dado un cajero del Centro abierto en el formulario
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
+        },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(FormularioUsuario);
+    http.expectOne(`${environment.apiUrl}/sucursales`).flush([
+      { id: 1, nombre: 'Centro', direccion: 'Zona 1' },
+      { id: 2, nombre: 'Norte', direccion: 'Zona 2' },
+    ]);
+    http.expectOne(`${environment.apiUrl}/usuarios`).flush([
+      {
+        id: 7,
+        nombreCompleto: 'Juan Pérez',
+        nombreUsuario: 'jperez',
+        rol: 'CAJERO',
+        activo: true,
+        sucursalId: 1,
+        sucursal: 'Centro',
+      },
+    ]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#nombreUsuario').value).toBe('jperez');
+
+    // Cuando se le cambia a la sucursal Norte
+    elegir(fixture, 'sucursalId', 'Norte');
+    await enviar(fixture);
+
+    // Entonces se guarda la sucursal nueva y la contraseña va vacía
+    const solicitud = http.expectOne(`${environment.apiUrl}/usuarios/7`);
+    expect(solicitud.request.method).toBe('PUT');
+    expect(solicitud.request.body).toMatchObject({ contrasena: '', sucursalId: 2 });
   });
 });

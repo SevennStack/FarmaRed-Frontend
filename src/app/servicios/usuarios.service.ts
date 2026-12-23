@@ -18,6 +18,7 @@ export interface Usuario {
 export interface SolicitudUsuario {
   nombreCompleto: string;
   nombreUsuario: string;
+  /** Al modificar, vacía para conservar la actual. */
   contrasena: string;
   rol: Rol;
   sucursalId: number | null;
@@ -30,5 +31,17 @@ export class UsuariosService {
 
   registrar(datos: SolicitudUsuario): Observable<Usuario> {
     return this.http.post<Usuario>(this.ruta, datos);
+  }
+
+  consultar(): Observable<Usuario[]> {
+    return this.http.get<Usuario[]>(this.ruta);
+  }
+
+  modificar(id: number, datos: SolicitudUsuario): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.ruta}/${id}`, datos);
+  }
+
+  desactivar(id: number): Observable<Usuario> {
+    return this.http.patch<Usuario>(`${this.ruta}/${id}/desactivacion`, null);
   }
 }

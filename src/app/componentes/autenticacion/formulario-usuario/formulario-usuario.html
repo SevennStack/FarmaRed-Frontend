@@ -1,6 +1,6 @@
 <div class="pagina">
   <div class="titulo">
-    <h1>Registrar usuario</h1>
+    <h1>{{ id ? 'Modificar usuario' : 'Registrar usuario' }}</h1>
   </div>
   @if (error()) {
     <app-aviso tipo="error">{{ error() }}</app-aviso>
@@ -32,7 +32,7 @@
         <app-campo
           para="contrasena"
           etiqueta="Contraseña"
-          ayuda="8 caracteres o más."
+          [ayuda]="id ? 'Déjala vacía para no cambiarla.' : '8 caracteres o más.'"
           [error]="errorDe(formulario.controls.contrasena)"
         >
           <input
@@ -68,7 +68,9 @@
         }
       </div>
       <div class="acciones">
-        <button type="submit" class="boton" [disabled]="enviando()">Registrar usuario</button>
+        <button type="submit" class="boton" [disabled]="enviando()">
+          {{ id ? 'Guardar cambios' : 'Registrar usuario' }}
+        </button>
         <a class="boton boton-secundario" routerLink="/usuarios">Cancelar</a>
       </div>
     </form>

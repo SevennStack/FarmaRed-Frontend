@@ -394,6 +394,15 @@ select[aria-invalid='true'] {
   .con-detalle {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* El detalle abierto ocupa toda la pantalla */
+  html:has(app-detalle.abierto) {
+    overflow: hidden;
+  }
+
+  app-estructura:has(app-detalle.abierto) :is(header, .titulo, .con-detalle > .panel) {
+    visibility: hidden;
+  }
 }
 
 @media (max-width: 40rem) {

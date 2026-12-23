@@ -38,6 +38,20 @@ export const routes: Routes = [
         canActivateChild: [conRolPermitido],
         children: [
           {
+            path: 'usuarios',
+            title: 'Usuarios - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/autenticacion/usuarios/usuarios').then((m) => m.Usuarios),
+          },
+          {
+            path: 'usuarios/:id/modificar',
+            title: 'Modificar usuario - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/autenticacion/formulario-usuario/formulario-usuario').then(
+                (m) => m.FormularioUsuario,
+              ),
+          },
+          {
             path: 'usuarios/nuevo',
             title: 'Registrar usuario - FarmaRed',
             loadComponent: () =>
