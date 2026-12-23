@@ -1,0 +1,49 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Registrar proveedor</h1>
+  </div>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <app-campo para="nombre" etiqueta="Nombre" [error]="errorDe(formulario.controls.nombre)">
+        <input id="nombre" formControlName="nombre" autocomplete="off" />
+      </app-campo>
+      <app-campo
+        para="nit"
+        etiqueta="NIT"
+        ayuda="No se repite entre proveedores."
+        [error]="errorDe(formulario.controls.nit)"
+      >
+        <input id="nit" formControlName="nit" autocomplete="off" />
+      </app-campo>
+      <app-campo
+        para="telefono"
+        etiqueta="Teléfono"
+        [error]="errorDe(formulario.controls.telefono)"
+      >
+        <input id="telefono" formControlName="telefono" type="tel" autocomplete="off" />
+      </app-campo>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Registrar proveedor</button>
+        <a class="boton boton-secundario" routerLink="/proveedores">Cancelar</a>
+      </div>
+    </form>
+    <app-vitrina>
+      <app-ilustracion dibujo="proveedor" tono="menta" [cantidad]="2" [escala]="1.2" />
+      <p>Vista previa</p>
+      <h2>{{ vista().nombre || 'Nombre del proveedor' }}</h2>
+      <dl class="ficha">
+        <div>
+          <dt>NIT</dt>
+          <dd>{{ vista().nit || 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ vista().telefono || 'Pendiente' }}</dd>
+        </div>
+      </dl>
+    </app-vitrina>
+  </div>
+</div>

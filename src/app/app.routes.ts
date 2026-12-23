@@ -60,6 +60,20 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'proveedores',
+            title: 'Proveedores - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/proveedores/proveedores').then((m) => m.Proveedores),
+          },
+          {
+            path: 'proveedores/nuevo',
+            title: 'Registrar proveedor - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/formulario-proveedor/formulario-proveedor').then(
+                (m) => m.FormularioProveedor,
+              ),
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>
