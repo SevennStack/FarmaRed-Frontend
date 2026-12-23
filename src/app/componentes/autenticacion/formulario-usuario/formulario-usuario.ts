@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { NOMBRES_DE_ROL, TONOS_DE_ROL } from '../../../opciones';
 import { Rol } from '../../../servicios/autenticacion.service';
@@ -23,6 +23,8 @@ import { Permisos } from '../permisos';
 export class FormularioUsuario extends PantallaFormulario {
   private readonly usuarios = inject(UsuariosService);
 
+  /** Vacío al registrar. */
+  protected readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
   protected readonly nombresDeRol = NOMBRES_DE_ROL;
   protected readonly tonosDeRol = TONOS_DE_ROL;
   protected readonly roles = Object.entries(NOMBRES_DE_ROL);
@@ -61,14 +63,37 @@ export class FormularioUsuario extends PantallaFormulario {
         sucursalId.enable();
       }
     });
+    if (this.id) {
+      this.cargar(this.id);
+    }
+  }
+
+  private cargar(id: number): void {
+    // Al modificar, la contraseña vacía conserva la actual
+    this.formulario.controls.contrasena.setValidators(Validators.minLength(8));
+    this.usuarios.consultar().subscribe({
+      next: (usuarios) => {
+        const usuario = usuarios.find((u) => u.id === id);
+        if (usuario) {
+          this.formulario.patchValue(usuario);
+        } else {
+          this.error.set('El usuario no existe.');
+        }
+      },
+      error: (falla) => this.error.set(leerError(falla).mensaje),
+    });
   }
 
   protected guardar(): void {
-    const datos = this.formulario.getRawValue();
-    this.enviar(
-      () => this.usuarios.registrar({ ...datos, rol: datos.rol as Rol }),
-      '/usuarios',
-      `Se registró a ${datos.nombreCompleto.trim()}.`,
-    );
+    const valores = this.formulario.getRawValue();
+    const datos = { ...valores, rol: valores.rol as Rol };
+    const nombre = datos.nombreCompleto.trim();
+    if (this.id) {
+      const id = this.id;
+      const aviso = `Se guardaron los cambios de ${nombre}.`;
+      this.enviar(() => this.usuarios.modificar(id, datos), '/usuarios', aviso);
+    } else {
+      this.enviar(() => this.usuarios.registrar(datos), '/usuarios', `Se registró a ${nombre}.`);
+    }
   }
 }
