@@ -1,6 +1,6 @@
 import { Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormGroup, ValidationErrors } from '@angular/forms';
+import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { map } from 'rxjs';
 
 type Detalle = { requiredLength: number };
@@ -10,12 +10,18 @@ const MENSAJES: Record<string, (detalle: never) => string> = {
   required: () => 'Este campo es obligatorio.',
   minlength: (detalle: Detalle) => `Usa ${detalle.requiredLength} caracteres o más.`,
   maxlength: (detalle: Detalle) => `Usa ${detalle.requiredLength} caracteres o menos.`,
+  formato: (mensaje: string) => mensaje,
   api: (mensaje: string) => mensaje,
 };
 
 /** Rechaza también los textos que solo tienen espacios. */
 export function obligatorio(control: AbstractControl): ValidationErrors | null {
   return String(control.value ?? '').trim() ? null : { obligatorio: true };
+}
+
+/** Exige que el texto tenga el formato; si no, muestra el mensaje. */
+export function con(formato: RegExp, mensaje: string): ValidatorFn {
+  return (control) => (formato.test(String(control.value).trim()) ? null : { formato: mensaje });
 }
 
 /** Mensaje del campo, o vacío si todavía no se ha tocado o no tiene errores. */
