@@ -47,3 +47,9 @@ export async function pulsar(pantalla: Pantalla, texto: string): Promise<void> {
   botones.find((boton) => boton.textContent?.trim() === texto)!.click();
   await pantalla.whenStable();
 }
+
+/** El navegador simulado de las pruebas no abre diálogos. */
+export function simularDialogos(): void {
+  HTMLDialogElement.prototype.showModal ??= () => undefined;
+  HTMLDialogElement.prototype.close ??= () => undefined;
+}

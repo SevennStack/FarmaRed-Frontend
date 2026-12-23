@@ -8,7 +8,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
-import { elegir, escribir, pulsar } from '../../../pruebas';
+import { elegir, escribir, pulsar, simularDialogos } from '../../../pruebas';
 import { Productos } from './productos';
 
 describe('Productos', () => {
@@ -34,6 +34,7 @@ describe('Productos', () => {
     vi.waitFor(() => http.expectOne((solicitud) => solicitud.url === ruta));
 
   beforeEach(async () => {
+    simularDialogos();
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -101,5 +102,30 @@ describe('Productos', () => {
     expect(detalle.querySelector('h2')?.textContent).toBe('Paracetamol');
     expect(detalle.querySelector('a')?.getAttribute('href')).toBe('/productos/2/modificar');
     expect(pantalla().querySelector('.elegida')?.textContent).toContain('MED-002');
+  });
+
+  // HU-08 C1
+  it('da de baja después de confirmar y conserva el producto en la lista', async () => {
+    // Dado un producto activo, cuando se confirma su baja
+    await pulsar(fixture, 'Dar de baja');
+    http.expectNone(`${ruta}/1/baja`);
+
+    pantalla().querySelector<HTMLButtonElement>('dialog .boton-peligro')!.click();
+    http.expectOne(`${ruta}/1/baja`).flush({ ...amoxicilina, activo: false });
+    await fixture.whenStable();
+
+    // Entonces sigue en la lista como inactivo
+    expect(pantalla().querySelector('tbody .estado')?.textContent).toBe('Inactivo');
+    expect(pantalla().querySelector('app-detalle')?.textContent).not.toContain('Dar de baja');
+  });
+
+  it('cancelar la baja no cambia nada', async () => {
+    // Dado un producto activo, cuando se cancela su baja
+    await pulsar(fixture, 'Dar de baja');
+    await pulsar(fixture, 'Cancelar');
+
+    // Entonces no se envía nada y sigue activo
+    http.expectNone(`${ruta}/1/baja`);
+    expect(pantalla().querySelector('tbody .estado')?.textContent).toBe('Activo');
   });
 });

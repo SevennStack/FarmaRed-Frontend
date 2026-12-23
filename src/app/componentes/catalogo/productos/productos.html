@@ -125,8 +125,21 @@
           <a class="boton boton-claro" [routerLink]="['/productos', producto.id, 'modificar']">
             Modificar
           </a>
+          @if (producto.activo) {
+            <button type="button" class="boton boton-linea" (click)="confirmacion.abrir()">
+              Dar de baja
+            </button>
+          }
         </app-vitrina>
       </app-detalle>
     }
   </div>
+  <app-confirmacion
+    #confirmacion
+    [titulo]="'¿Dar de baja ' + elegido()?.nombre + '?'"
+    accion="Dar de baja"
+    (confirmado)="darDeBaja(elegido()!.id)"
+  >
+    Ya no se podrá vender ni recibir lotes. Sus lotes y ventas anteriores se conservan.
+  </app-confirmacion>
 </div>

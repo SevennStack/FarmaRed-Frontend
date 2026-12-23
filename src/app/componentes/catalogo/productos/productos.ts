@@ -10,6 +10,7 @@ import { Producto, ProductosService } from '../../../servicios/productos.service
 import { Aviso } from '../../comunes/aviso';
 import { avisoDeNavegacion } from '../../comunes/aviso-de-navegacion';
 import { Campo } from '../../comunes/campo';
+import { Confirmacion } from '../../comunes/confirmacion';
 import { Detalle } from '../../comunes/detalle';
 import { Ilustracion } from '../../comunes/ilustracion';
 import { Vitrina } from '../../comunes/vitrina';
@@ -23,6 +24,7 @@ const PAUSA = 250;
   imports: [
     Aviso,
     Campo,
+    Confirmacion,
     DecimalPipe,
     Detalle,
     Ilustracion,
@@ -83,5 +85,20 @@ export class Productos {
   protected elegir(producto: Producto): void {
     this.idElegido.set(producto.id);
     this.detalle()?.abrir();
+  }
+
+  protected darDeBaja(id: number): void {
+    this.aviso.set('');
+    this.error.set('');
+    this.detalle()?.cerrar();
+    this.servicio.darDeBaja(id).subscribe({
+      next: (cambiado) => {
+        this.productos.update((lista) =>
+          (lista ?? []).map((p) => (p.id === cambiado.id ? cambiado : p)),
+        );
+        this.aviso.set(`Se dio de baja ${cambiado.nombre}.`);
+      },
+      error: (falla) => this.error.set(leerError(falla).mensaje),
+    });
   }
 }

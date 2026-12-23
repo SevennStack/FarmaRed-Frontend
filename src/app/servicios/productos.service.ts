@@ -40,4 +40,8 @@ export class ProductosService {
   modificar(id: number, datos: SolicitudProducto): Observable<Producto> {
     return this.http.put<Producto>(`${this.ruta}/${id}`, datos);
   }
+
+  darDeBaja(id: number): Observable<Producto> {
+    return this.http.patch<Producto>(`${this.ruta}/${id}/baja`, null);
+  }
 }
