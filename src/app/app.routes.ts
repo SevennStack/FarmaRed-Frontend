@@ -38,6 +38,14 @@ export const routes: Routes = [
         canActivateChild: [conRolPermitido],
         children: [
           {
+            path: 'productos/nuevo',
+            title: 'Registrar producto - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/formulario-producto/formulario-producto').then(
+                (m) => m.FormularioProducto,
+              ),
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>
