@@ -1,6 +1,45 @@
 <div class="pagina">
   <div class="titulo">
-    <h1>FarmaRed</h1>
+    <div class="saludo">
+      <h1>Hola, {{ sesion()?.nombreCompleto }}</h1>
+      <p>¿Qué quieres hacer?</p>
+    </div>
   </div>
-  <p role="status" class="panel">{{ mensaje() }}</p>
+  <div [class.con-detalle]="!esAdministrador">
+    <ul class="panel">
+      @for (opcion of opciones(); track opcion.ruta) {
+        <li>
+          <a [routerLink]="opcion.ruta">
+            <span class="dibujo">
+              <app-ilustracion
+                [dibujo]="opcion.dibujo"
+                [tono]="opcion.tono"
+                [escala]="opcion.dibujo === 'sucursal' ? escala() / 2 : escala()"
+              />
+            </span>
+            <span class="texto">
+              <strong>{{ opcion.texto }}</strong>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (!esAdministrador && sesion(); as usuario) {
+      <app-vitrina>
+        <app-ilustracion dibujo="sucursal" [escala]="0.7" />
+        <app-ilustracion dibujo="persona" [tono]="tonosDeRol[usuario.rol]" />
+        <h2>Sucursal {{ usuario.sucursal }}</h2>
+        <dl class="ficha">
+          <div>
+            <dt>Usuario</dt>
+            <dd>{{ usuario.nombreCompleto }}</dd>
+          </div>
+          <div>
+            <dt>Rol</dt>
+            <dd>{{ nombresDeRol[usuario.rol] }}</dd>
+          </div>
+        </dl>
+      </app-vitrina>
+    }
+  </div>
 </div>

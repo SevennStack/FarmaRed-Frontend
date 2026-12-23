@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 
+import { Pendiente } from './componentes/comunes/pendiente';
 import { Estructura } from './componentes/estructura/estructura';
+import { OPCIONES } from './opciones';
 
 export const routes: Routes = [
   {
@@ -19,6 +21,12 @@ export const routes: Routes = [
         title: 'FarmaRed',
         loadComponent: () => import('./componentes/inicio/inicio').then((m) => m.Inicio),
       },
+      ...OPCIONES.map((opcion) => ({
+        path: opcion.ruta.slice(1),
+        title: `${opcion.texto} - FarmaRed`,
+        data: { opcion },
+        component: Pendiente,
+      })),
       {
         path: 'guia-visual',
         title: 'Guía visual - FarmaRed',
