@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
 import { enviar, errorEn, escribir } from '../../../pruebas';
@@ -109,5 +109,71 @@ describe('FormularioProducto al registrar', () => {
     // Entonces no se envía e indica cómo escribirlo
     http.expectNone(ruta);
     expect(errorEn(fixture, 'precio')).toContain('como 25.00');
+  });
+});
+
+describe('FormularioProducto al modificar', () => {
+  let fixture: ComponentFixture<FormularioProducto>;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '3' }) } },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(FormularioProducto);
+    http
+      .expectOne((solicitud) => solicitud.url === ruta)
+      .flush([
+        {
+          id: 3,
+          codigo: 'MED-001',
+          nombre: 'Amoxicilina',
+          presentacion: 'Caja de 21',
+          precio: 20,
+          categoria: 'Antibióticos',
+          requiereReceta: true,
+          existenciaMinima: 10,
+          activo: true,
+        },
+      ]);
+    await fixture.whenStable();
+  });
+
+  // HU-07 C1
+  it('carga los datos y guarda el precio nuevo', async () => {
+    // Dado un producto de Q20.00 abierto en el formulario
+    expect(fixture.nativeElement.querySelector('#precio').value).toBe('20.00');
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    // Cuando se le cambia el precio a Q25.00
+    escribir(fixture, 'precio', '25');
+    await enviar(fixture);
+
+    // Entonces se guarda el precio nuevo y conserva la receta
+    const solicitud = http.expectOne(`${ruta}/3`);
+    expect(solicitud.request.method).toBe('PUT');
+    expect(solicitud.request.body).toMatchObject({ precio: 25, requiereReceta: true });
+  });
+
+  // HU-07 C2
+  it('indica que falta el nombre y no guarda', async () => {
+    // Dado un producto abierto en el formulario, al que se le borra el nombre
+    escribir(fixture, 'nombre', '');
+
+    // Cuando se guarda
+    await enviar(fixture);
+
+    // Entonces no se envía e indica que es obligatorio
+    http.expectNone(`${ruta}/3`);
+    expect(errorEn(fixture, 'nombre')).toContain('obligatorio');
   });
 });

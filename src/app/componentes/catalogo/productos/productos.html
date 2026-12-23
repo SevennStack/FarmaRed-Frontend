@@ -122,6 +122,9 @@
               <dd>{{ producto.activo ? 'Activo' : 'Inactivo' }}</dd>
             </div>
           </dl>
+          <a class="boton boton-claro" [routerLink]="['/productos', producto.id, 'modificar']">
+            Modificar
+          </a>
         </app-vitrina>
       </app-detalle>
     }

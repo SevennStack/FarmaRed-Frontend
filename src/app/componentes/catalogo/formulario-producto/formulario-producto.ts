@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
+import { leerError } from '../../../servicios/error-api';
 import { ProductosService } from '../../../servicios/productos.service';
 import { Aviso } from '../../comunes/aviso';
 import { Campo } from '../../comunes/campo';
@@ -21,6 +22,8 @@ import { dibujoDe, tonoDe } from '../dibujo-de-producto';
 export class FormularioProducto extends PantallaFormulario {
   private readonly productos = inject(ProductosService);
 
+  /** Vacío al registrar. */
+  protected readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
   /** Sugiere las categorías que ya se usan, para no escribirlas de dos formas. */
   protected readonly categorias = toSignal(
     this.productos.consultarCategorias().pipe(catchError(() => of([]))),
@@ -40,6 +43,31 @@ export class FormularioProducto extends PantallaFormulario {
   protected readonly dibujoDe = dibujoDe;
   protected readonly tonoDe = tonoDe;
 
+  constructor() {
+    super();
+    if (this.id) {
+      this.cargar(this.id);
+    }
+  }
+
+  private cargar(id: number): void {
+    this.productos.consultar().subscribe({
+      next: (productos) => {
+        const producto = productos.find((p) => p.id === id);
+        if (producto) {
+          this.formulario.patchValue({
+            ...producto,
+            precio: producto.precio.toFixed(2),
+            existenciaMinima: String(producto.existenciaMinima),
+          });
+        } else {
+          this.error.set('El producto no existe.');
+        }
+      },
+      error: (falla) => this.error.set(leerError(falla).mensaje),
+    });
+  }
+
   protected guardar(): void {
     const valores = this.formulario.getRawValue();
     const datos = {
@@ -48,6 +76,12 @@ export class FormularioProducto extends PantallaFormulario {
       existenciaMinima: Number(valores.existenciaMinima),
     };
     const nombre = datos.nombre.trim();
-    this.enviar(() => this.productos.registrar(datos), '/productos', `Se registró ${nombre}.`);
+    if (this.id) {
+      const id = this.id;
+      const aviso = `Se guardaron los cambios de ${nombre}.`;
+      this.enviar(() => this.productos.modificar(id, datos), '/productos', aviso);
+    } else {
+      this.enviar(() => this.productos.registrar(datos), '/productos', `Se registró ${nombre}.`);
+    }
   }
 }

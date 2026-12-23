@@ -1,6 +1,6 @@
 <div class="pagina">
   <div class="titulo">
-    <h1>Registrar producto</h1>
+    <h1>{{ id ? 'Modificar producto' : 'Registrar producto' }}</h1>
   </div>
   @if (error()) {
     <app-aviso tipo="error">{{ error() }}</app-aviso>
@@ -68,7 +68,9 @@
         <input type="checkbox" formControlName="requiereReceta" /> Requiere receta
       </label>
       <div class="acciones">
-        <button type="submit" class="boton" [disabled]="enviando()">Registrar producto</button>
+        <button type="submit" class="boton" [disabled]="enviando()">
+          {{ id ? 'Guardar cambios' : 'Registrar producto' }}
+        </button>
         <a class="boton boton-secundario" routerLink="/productos">Cancelar</a>
       </div>
     </form>
