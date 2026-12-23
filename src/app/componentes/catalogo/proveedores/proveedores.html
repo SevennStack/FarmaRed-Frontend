@@ -1,0 +1,66 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Proveedores</h1>
+    <a class="boton boton-claro" routerLink="/proveedores/nuevo">Registrar proveedor</a>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (elegido(); as elegido) {
+    <div class="con-detalle">
+      <div class="panel tabla">
+        <table>
+          <thead>
+            <tr>
+              <td class="extra"></td>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="extra">NIT</th>
+              <th scope="col">Teléfono</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (proveedor of proveedores(); track proveedor.id) {
+              <tr
+                class="elegible"
+                [class.elegida]="proveedor === elegido"
+                (click)="elegir(proveedor)"
+              >
+                <td class="dibujo extra">
+                  <app-ilustracion dibujo="proveedor" tono="menta" [escala]="0.6" />
+                </td>
+                <th scope="row">
+                  <button type="button" class="nombre" [attr.aria-current]="proveedor === elegido">
+                    {{ proveedor.nombre }}
+                  </button>
+                </th>
+                <td class="extra">{{ proveedor.nit }}</td>
+                <td class="codigo">{{ proveedor.telefono }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-detalle>
+        <app-vitrina>
+          <app-ilustracion dibujo="proveedor" tono="menta" [cantidad]="2" [escala]="1.2" />
+          <h2>{{ elegido.nombre }}</h2>
+          <dl class="ficha">
+            <div>
+              <dt>NIT</dt>
+              <dd>{{ elegido.nit }}</dd>
+            </div>
+            <div>
+              <dt>Teléfono</dt>
+              <dd>{{ elegido.telefono }}</dd>
+            </div>
+          </dl>
+        </app-vitrina>
+      </app-detalle>
+    </div>
+  } @else if (proveedores()) {
+    <div class="panel"><p class="vacio">Todavía no hay proveedores. Registra el primero.</p></div>
+  }
+</div>
