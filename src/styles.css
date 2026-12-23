@@ -244,6 +244,13 @@ select[aria-invalid='true'] {
   gap: 1.5rem;
 }
 
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
 /* Pares de dato y valor */
 .ficha > div {
   display: flex;
@@ -416,6 +423,10 @@ select[aria-invalid='true'] {
 
   .panel {
     padding: 1rem;
+  }
+
+  .filtros {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tabla .extra {

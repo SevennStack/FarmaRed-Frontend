@@ -24,6 +24,15 @@ export class ProductosService {
   private readonly http = inject(HttpClient);
   private readonly ruta = `${environment.apiUrl}/productos`;
 
+  /** Un texto o una categoría vacíos no filtran. */
+  consultar(texto = '', categoria = ''): Observable<Producto[]> {
+    return this.http.get<Producto[]>(this.ruta, { params: { texto, categoria } });
+  }
+
+  consultarCategorias(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.ruta}/categorias`);
+  }
+
   registrar(datos: SolicitudProducto): Observable<Producto> {
     return this.http.post<Producto>(this.ruta, datos);
   }
