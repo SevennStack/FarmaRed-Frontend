@@ -1,0 +1,111 @@
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 100vh;
+  background: var(--petroleo-oscuro);
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fondo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Oscurece el estante detrás del texto y lo deja ver detrás del formulario */
+.fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(8 71 69 / 95%) 25%,
+    rgb(8 71 69 / 84%) 45%,
+    rgb(8 71 69 / 25%) 75%
+  );
+}
+
+.marca {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  padding: 2.5rem 2.5rem 2.5rem 6vw;
+}
+
+.logo {
+  width: min(24rem, 80%);
+}
+
+.marca p {
+  max-width: 12em;
+  color: #fff;
+  font-size: clamp(2rem, 3.2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+main {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 2rem 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 27rem;
+  padding: 2.5rem;
+  background: rgb(255 255 255 / 88%);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(14px);
+}
+
+h1 {
+  margin-bottom: 0.5rem;
+}
+
+.boton {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 56rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .fondo::after {
+    background: linear-gradient(rgb(8 71 69 / 93%) 10rem, rgb(8 71 69 / 50%) 22rem);
+  }
+
+  .marca {
+    gap: 1rem;
+    padding: 2rem 1.5rem 0;
+  }
+
+  .logo {
+    width: 11rem;
+  }
+
+  .marca p {
+    font-size: 1.5rem;
+  }
+
+  main {
+    padding: 1.5rem 1rem;
+  }
+
+  form {
+    padding: 1.5rem;
+  }
+}
