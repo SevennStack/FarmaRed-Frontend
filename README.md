@@ -62,6 +62,12 @@ La dirección de la API se cambia en `src/environments/`.
 | `src/app/servicios/`           | Llamadas a la API. Los componentes no la llaman directamente.           |
 | `src/environments/`            | Dirección de la API en desarrollo y en la versión compilada.            |
 
+## Agregar una pantalla
+
+1. Crea el componente en la carpeta de su módulo.
+2. En `src/app/app.routes.ts`, agrega su ruta dentro de las pantallas de cada rol, antes de `OPCIONES.map`, que solo muestra un aviso provisional.
+3. Si es una opción nueva del menú, agrégala en `src/app/opciones.ts` con su dibujo y los roles que la usan. De ahí salen el menú y los permisos de las rutas.
+
 ## Diseño
 
 Los colores, botones, campos y tablas están en `src/styles.css`. La pantalla `/guia-visual` muestra cada pieza. Antes de crear una nueva, revisa si ya existe ahí.
