@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, of, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
@@ -33,6 +33,20 @@ export class AutenticacionService {
           this.actual.set(sesion);
         }),
       );
+  }
+
+  /** Anula el token en la API y borra la sesión, aunque no haya conexión. */
+  cerrar(): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/autenticacion/cierre`, null).pipe(
+      catchError(() => of(undefined)),
+      tap(() => this.olvidar()),
+    );
+  }
+
+  /** Borra la sesión de este navegador. */
+  olvidar(): void {
+    sessionStorage.removeItem(CLAVE);
+    this.actual.set(null);
   }
 }
 
