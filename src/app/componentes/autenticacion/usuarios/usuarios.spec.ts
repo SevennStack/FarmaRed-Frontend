@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
-import { pulsar } from '../../../pruebas';
+import { pulsar, simularDialogos } from '../../../pruebas';
 import { Usuarios } from './usuarios';
 
 describe('Usuarios', () => {
@@ -22,9 +22,7 @@ describe('Usuarios', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
-    // jsdom no implementa los diálogos
-    HTMLDialogElement.prototype.showModal ??= () => undefined;
-    HTMLDialogElement.prototype.close ??= () => undefined;
+    simularDialogos();
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
