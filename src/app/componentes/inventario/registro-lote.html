@@ -1,0 +1,165 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Registrar lote</h1>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <app-campo
+        para="productoId"
+        etiqueta="Producto"
+        [error]="errorDe(formulario.controls.productoId)"
+      >
+        <select id="productoId" formControlName="productoId">
+          <option [ngValue]="0">Elige un producto</option>
+          @for (producto of disponibles(); track producto.id) {
+            @if (producto.activo) {
+              <option [ngValue]="producto.id">{{ producto.codigo }} - {{ producto.nombre }}</option>
+            }
+          }
+        </select>
+      </app-campo>
+      <div class="fila">
+        <app-campo
+          para="numero"
+          etiqueta="Número de lote"
+          [error]="errorDe(formulario.controls.numero)"
+        >
+          <input id="numero" formControlName="numero" autocomplete="off" />
+        </app-campo>
+        <app-campo
+          para="cantidad"
+          etiqueta="Cantidad"
+          [error]="errorDe(formulario.controls.cantidad)"
+        >
+          <input id="cantidad" formControlName="cantidad" inputmode="numeric" autocomplete="off" />
+        </app-campo>
+      </div>
+      <div class="fila">
+        <app-campo
+          para="costo"
+          etiqueta="Costo por unidad"
+          [error]="errorDe(formulario.controls.costo)"
+        >
+          <input id="costo" formControlName="costo" inputmode="decimal" autocomplete="off" />
+        </app-campo>
+        <app-campo
+          para="fechaVencimiento"
+          etiqueta="Fecha de vencimiento"
+          [error]="errorDe(formulario.controls.fechaVencimiento)"
+        >
+          <input id="fechaVencimiento" formControlName="fechaVencimiento" type="date" />
+        </app-campo>
+      </div>
+      <app-campo
+        para="proveedorId"
+        etiqueta="Proveedor"
+        [error]="errorDe(formulario.controls.proveedorId)"
+      >
+        <select id="proveedorId" formControlName="proveedorId">
+          <option [ngValue]="0">Elige un proveedor</option>
+          @for (proveedor of proveedoresDisponibles(); track proveedor.id) {
+            <option [ngValue]="proveedor.id">{{ proveedor.nombre }}</option>
+          }
+        </select>
+      </app-campo>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Registrar lote</button>
+        <a class="boton boton-secundario" routerLink="/">Cancelar</a>
+      </div>
+    </form>
+    <app-vitrina>
+      <app-ilustracion dibujo="caja" tono="coral" [cantidad]="2" [escala]="1.2" />
+      <p>Ingreso a tu sucursal</p>
+      <h2>{{ vista().numero || 'Número de lote' }}</h2>
+      <dl class="ficha">
+        <div>
+          <dt>Cantidad</dt>
+          <dd>{{ vista().cantidad || 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Costo</dt>
+          <dd>{{ vista().costo ? 'Q' + vista().costo : 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Vence</dt>
+          <dd>{{ vista().fechaVencimiento || 'Pendiente' }}</dd>
+        </div>
+      </dl>
+    </app-vitrina>
+  </div>
+  <section class="panel">
+    <div class="titulo">
+      <h2>Lotes de mi sucursal</h2>
+    </div>
+    <form class="filtros" role="search" [formGroup]="filtros">
+      <app-campo para="texto" etiqueta="Producto o lote">
+        <input id="texto" type="search" formControlName="texto" autocomplete="off" />
+      </app-campo>
+      <app-campo para="proveedorIdFiltro" etiqueta="Proveedor">
+        <select id="proveedorIdFiltro" formControlName="proveedorId">
+          <option [ngValue]="0">Todos</option>
+          @for (proveedor of proveedoresDisponibles(); track proveedor.id) {
+            <option [ngValue]="proveedor.id">{{ proveedor.nombre }}</option>
+          }
+        </select>
+      </app-campo>
+    </form>
+    <p role="status">
+      {{ totalLotes() }} lote{{ totalLotes() === 1 ? '' : 's' }} encontrado{{
+        totalLotes() === 1 ? '' : 's'
+      }}.
+    </p>
+    @if (lotesRegistrados(); as lotes) {
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Lote</th>
+              <th scope="col" class="numero">Cantidad</th>
+              <th scope="col" class="numero">Costo</th>
+              <th scope="col">Vencimiento</th>
+              <th scope="col">Proveedor</th>
+              <th scope="col" class="numero">Existencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lote of lotes; track lote.id) {
+              <tr>
+                <th scope="row">{{ lote.producto }}</th>
+                <td>{{ lote.numero }}</td>
+                <td class="numero">{{ lote.cantidad }}</td>
+                <td class="numero">Q{{ lote.costo | number: '1.2-2' }}</td>
+                <td>{{ lote.fechaVencimiento }}</td>
+                <td>{{ lote.proveedor }}</td>
+                <td class="numero">{{ lote.existencia }}</td>
+              </tr>
+            }
+            @for (_ of filasVacias(); track $index) {
+              <tr class="fila-vacia" aria-hidden="true">
+                <td colspan="7"></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (lotesRegistrados()?.length === 0) {
+      <p role="status" class="vacio">Todavía no hay lotes que coincidan con los filtros.</p>
+    }
+    @if (totalPaginas() > 1) {
+      <app-paginacion
+        [pagina]="paginaActual()"
+        [totalPaginas]="totalPaginas()"
+        [totalElementos]="totalLotes()"
+        [tamanio]="tamanioPagina"
+        (cambiar)="cambiarPagina($event)"
+      />
+    }
+  </section>
+</div>

@@ -21,14 +21,25 @@ export abstract class PantallaFormulario {
    * Si los campos son válidos, envía la solicitud y abre `destino` con el aviso.
    * Si la API la rechaza, muestra sus mensajes y conserva lo que se escribió.
    */
-  protected enviar(solicitud: () => Observable<unknown>, destino: string, aviso: string): void {
+  protected enviar(
+    solicitud: () => Observable<unknown>,
+    destino: string,
+    aviso: string,
+    alCompletar?: (respuesta: unknown) => void,
+  ): void {
     this.error.set('');
     if (this.enviando() || !esValido(this.formulario, this.pantalla)) {
       return;
     }
     this.enviando.set(true);
     solicitud().subscribe({
-      next: () => this.router.navigateByUrl(destino, { state: { aviso } }),
+      next: (respuesta) => {
+        if (alCompletar) {
+          alCompletar(respuesta);
+        } else {
+          this.router.navigateByUrl(destino, { state: { aviso } });
+        }
+      },
       error: (falla) => {
         const { mensaje, campos } = leerError(falla);
         this.error.set(mensaje);

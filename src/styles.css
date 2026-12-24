@@ -296,6 +296,12 @@ select[aria-invalid='true'] {
   font-weight: 700;
 }
 
+.tabla .fila-vacia td {
+  height: 2.25rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 /* Segunda línea de una celda */
 .tabla .detalle {
   display: block;

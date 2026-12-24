@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { Pendiente } from './componentes/comunes/pendiente';
 import { SinPermiso } from './componentes/comunes/sin-permiso';
 import { Estructura } from './componentes/estructura/estructura';
+import { RegistroLote } from './componentes/inventario/registro-lote';
 import { OPCIONES } from './opciones';
 import { conRolPermitido } from './servicios/rol.guard';
 import { conSesionIniciada, sinSesionIniciada } from './servicios/sesion.guard';
@@ -37,6 +38,11 @@ export const routes: Routes = [
         path: '',
         canActivateChild: [conRolPermitido],
         children: [
+          {
+            path: 'lotes',
+            title: 'Registrar lote - FarmaRed',
+            component: RegistroLote,
+          },
           {
             path: 'productos',
             title: 'Productos - FarmaRed',
