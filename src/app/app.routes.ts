@@ -74,6 +74,20 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'sucursales',
+            title: 'Sucursales - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/sucursales/sucursales').then((m) => m.Sucursales),
+          },
+          {
+            path: 'sucursales/nueva',
+            title: 'Registrar sucursal - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/catalogo/formulario-sucursal/formulario-sucursal').then(
+                (m) => m.FormularioSucursal,
+              ),
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>

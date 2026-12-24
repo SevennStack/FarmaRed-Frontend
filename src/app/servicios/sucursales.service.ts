@@ -4,10 +4,13 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
-export interface Sucursal {
-  id: number;
+export interface RegistroSucursal {
   nombre: string;
   direccion: string;
+}
+
+export interface Sucursal extends RegistroSucursal {
+  id: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -17,5 +20,9 @@ export class SucursalesService {
 
   consultar(): Observable<Sucursal[]> {
     return this.http.get<Sucursal[]>(this.ruta);
+  }
+
+  registrar(datos: RegistroSucursal): Observable<Sucursal> {
+    return this.http.post<Sucursal>(this.ruta, datos);
   }
 }

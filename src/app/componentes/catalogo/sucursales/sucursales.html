@@ -1,0 +1,66 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Sucursales</h1>
+    <a class="boton boton-claro" routerLink="/sucursales/nueva">Registrar sucursal</a>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (elegida(); as elegida) {
+    <div class="con-detalle">
+      <div class="panel tabla">
+        <table>
+          <thead>
+            <tr>
+              <td class="extra"></td>
+              <th scope="col">Nombre</th>
+              <th scope="col">Dirección</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sucursal of sucursales(); track sucursal.id) {
+              <tr
+                class="elegible"
+                [class.elegida]="sucursal === elegida"
+                (click)="elegir(sucursal)"
+              >
+                <td class="dibujo extra"><app-ilustracion dibujo="sucursal" [escala]="0.28" /></td>
+                <th scope="row">
+                  <button type="button" class="nombre" [attr.aria-current]="sucursal === elegida">
+                    {{ sucursal.nombre }}
+                  </button>
+                </th>
+                <td>{{ sucursal.direccion }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-detalle>
+        <app-vitrina>
+          <app-ilustracion dibujo="sucursal" [escala]="0.8" />
+          <div>
+            <h2>{{ elegida.nombre }}</h2>
+            <p>{{ elegida.direccion }}</p>
+          </div>
+          @if (personal().length) {
+            <strong>Personal activo</strong>
+            <dl class="ficha">
+              @for (usuario of personal(); track usuario.id) {
+                <div>
+                  <dt>{{ usuario.nombreCompleto }}</dt>
+                  <dd>{{ nombresDeRol[usuario.rol] }}</dd>
+                </div>
+              }
+            </dl>
+          }
+        </app-vitrina>
+      </app-detalle>
+    </div>
+  } @else if (sucursales()) {
+    <div class="panel"><p class="vacio">Todavía no hay sucursales. Registra la primera.</p></div>
+  }
+</div>
