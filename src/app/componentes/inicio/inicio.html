@@ -2,9 +2,31 @@
   <div class="titulo">
     <div class="saludo">
       <h1>Hola, {{ sesion()?.nombreCompleto }}</h1>
-      <p>¿Qué quieres hacer?</p>
+      @if (esAdministrador) {
+        <form role="search" (submit)="buscar($event, texto.value)">
+          <input
+            #texto
+            type="search"
+            aria-label="Busca un producto por código o nombre"
+            placeholder="Busca un producto por código o nombre"
+            autocomplete="off"
+          />
+          <button type="submit" class="boton">Buscar</button>
+        </form>
+      } @else {
+        <p>¿Qué quieres hacer?</p>
+      }
     </div>
+    @if (esAdministrador) {
+      <div class="rapidas">
+        <a class="boton boton-claro" routerLink="/productos/nuevo">Registrar producto</a>
+        <a class="boton boton-claro" routerLink="/usuarios/nuevo">Registrar usuario</a>
+      </div>
+    }
   </div>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
   <div [class.con-detalle]="!esAdministrador">
     <ul class="panel">
       @for (opcion of opciones(); track opcion.ruta) {
@@ -19,6 +41,9 @@
             </span>
             <span class="texto">
               <strong>{{ opcion.texto }}</strong>
+              @if (resumen()?.conteos?.[opcion.ruta]; as conteo) {
+                <span>{{ conteo }}</span>
+              }
             </span>
           </a>
         </li>
@@ -42,4 +67,30 @@
       </app-vitrina>
     }
   </div>
+  @if (resumen(); as datos) {
+    <div class="resumen">
+      <section class="panel">
+        <h2>Productos por categoría</h2>
+        <dl class="ficha columnas">
+          @for (categoria of datos.categorias; track categoria.nombre) {
+            <div>
+              <dt>{{ categoria.nombre }}</dt>
+              <dd>{{ categoria.total }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+      <section class="panel">
+        <h2>Personal por sucursal</h2>
+        <dl class="ficha">
+          @for (sucursal of datos.personal; track sucursal.sucursal) {
+            <div>
+              <dt>{{ sucursal.sucursal }}</dt>
+              <dd>{{ sucursal.activos }} {{ sucursal.activos === 1 ? 'activo' : 'activos' }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </div>
+  }
 </div>
