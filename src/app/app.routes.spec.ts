@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { conSesion } from './pruebas';
-import { AutenticacionService } from './servicios/autenticacion.service';
+import { AutenticacionService, Rol } from './servicios/autenticacion.service';
 import { tokenInterceptor } from './servicios/token.interceptor';
 
 describe('Rutas y sesión', () => {
@@ -67,6 +67,42 @@ describe('Rutas y sesión', () => {
     // Entonces la ve
     expect(direccion()).toBe('/traslados');
   });
+
+  // HU-22
+  it('abre la solicitud de traslado al gerente', async () => {
+    // Dado un gerente con sesión
+    conSesion('GERENTE');
+
+    // Cuando abre los traslados
+    const pantalla = await RouterTestingHarness.create('/traslados');
+
+    // Entonces ve el formulario
+    expect(direccion()).toBe('/traslados');
+    expect(pantalla.routeNativeElement?.querySelector('app-solicitud-traslado')).not.toBeNull();
+  });
+
+  it('no muestra la solicitud de traslado al bodeguero', async () => {
+    // Dado un bodeguero, que comparte la opción del menú
+    conSesion('BODEGUERO');
+
+    // Cuando abre los traslados
+    const pantalla = await RouterTestingHarness.create('/traslados');
+
+    // Entonces no ve el formulario
+    expect(pantalla.routeNativeElement?.querySelector('app-solicitud-traslado')).toBeNull();
+    expect(pantalla.routeNativeElement?.textContent).toContain('todavía no está lista');
+  });
+
+  it.each<Rol>(['CAJERO', 'ADMINISTRADOR_GENERAL'])(
+    'no deja entrar a los traslados al %s',
+    async (rol) => {
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/traslados');
+
+      expect(direccion()).toBe('/sin-permiso');
+    },
+  );
 
   // HU-02 C1
   it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {

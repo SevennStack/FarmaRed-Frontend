@@ -1,0 +1,71 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Solicitar traslado</h1>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <app-campo
+        para="origenId"
+        etiqueta="Sucursal de origen"
+        [error]="errorDe(formulario.controls.origenId)"
+      >
+        <select id="origenId" formControlName="origenId">
+          <option [ngValue]="0">Elige una sucursal</option>
+          @for (sucursal of sucursales(); track sucursal.id) {
+            <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
+          }
+        </select>
+      </app-campo>
+      <app-campo
+        para="productoId"
+        etiqueta="Producto"
+        [error]="errorDe(formulario.controls.productoId)"
+      >
+        <select id="productoId" formControlName="productoId">
+          <option [ngValue]="0">Elige un producto</option>
+          @for (producto of productos(); track producto.id) {
+            @if (producto.activo) {
+              <option [ngValue]="producto.id">{{ producto.codigo }} - {{ producto.nombre }}</option>
+            }
+          }
+        </select>
+      </app-campo>
+      <app-campo
+        para="cantidad"
+        etiqueta="Cantidad"
+        [error]="errorDe(formulario.controls.cantidad)"
+      >
+        <input id="cantidad" formControlName="cantidad" inputmode="numeric" autocomplete="off" />
+      </app-campo>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Solicitar traslado</button>
+        <a class="boton boton-secundario" routerLink="/">Cancelar</a>
+      </div>
+    </form>
+    <app-vitrina>
+      <app-ilustracion dibujo="traslado" tono="menta" [escala]="1.2" />
+      <p>Traslado a tu sucursal</p>
+      <h2>{{ producto() || 'Producto' }}</h2>
+      <dl class="ficha">
+        <div>
+          <dt>Origen</dt>
+          <dd>{{ origen() || 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Destino</dt>
+          <dd>{{ destino }}</dd>
+        </div>
+        <div>
+          <dt>Cantidad</dt>
+          <dd>{{ vista().cantidad || 'Pendiente' }}</dd>
+        </div>
+      </dl>
+    </app-vitrina>
+  </div>
+</div>

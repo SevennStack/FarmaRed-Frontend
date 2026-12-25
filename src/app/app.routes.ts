@@ -5,7 +5,7 @@ import { SinPermiso } from './componentes/comunes/sin-permiso';
 import { Estructura } from './componentes/estructura/estructura';
 import { RegistroLote } from './componentes/inventario/registro-lote';
 import { OPCIONES } from './opciones';
-import { conRolPermitido } from './servicios/rol.guard';
+import { conRolPermitido, soloGerente } from './servicios/rol.guard';
 import { conSesionIniciada, sinSesionIniciada } from './servicios/sesion.guard';
 
 export const routes: Routes = [
@@ -92,6 +92,14 @@ export const routes: Routes = [
               import('./componentes/catalogo/formulario-sucursal/formulario-sucursal').then(
                 (m) => m.FormularioSucursal,
               ),
+          },
+          {
+            // El bodeguero comparte la opción, pero no solicita: sigue viendo el aviso provisional
+            path: 'traslados',
+            title: 'Solicitar traslado - FarmaRed',
+            canMatch: [soloGerente],
+            loadComponent: () =>
+              import('./componentes/traslados/solicitud-traslado').then((m) => m.SolicitudTraslado),
           },
           {
             path: 'usuarios',
