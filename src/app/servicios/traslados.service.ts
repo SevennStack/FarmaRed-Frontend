@@ -20,6 +20,14 @@ export interface Traslado extends SolicitudTraslado {
   estado: string;
 }
 
+export interface PaginaTraslados {
+  contenido: Traslado[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanio: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TrasladosService {
   private readonly http = inject(HttpClient);
@@ -27,5 +35,20 @@ export class TrasladosService {
 
   solicitar(datos: SolicitudTraslado): Observable<Traslado> {
     return this.http.post<Traslado>(this.ruta, datos);
+  }
+
+  /** Solo las que esperan una decisión y salen de la sucursal del gerente. */
+  consultarSolicitudes(pagina = 0, tamanio = 10): Observable<PaginaTraslados> {
+    return this.http.get<PaginaTraslados>(`${this.ruta}/solicitudes`, {
+      params: { pagina, tamanio },
+    });
+  }
+
+  aprobar(id: number): Observable<Traslado> {
+    return this.http.patch<Traslado>(`${this.ruta}/${id}/aprobacion`, null);
+  }
+
+  rechazar(id: number, motivo: string): Observable<Traslado> {
+    return this.http.patch<Traslado>(`${this.ruta}/${id}/rechazo`, { motivo });
   }
 }

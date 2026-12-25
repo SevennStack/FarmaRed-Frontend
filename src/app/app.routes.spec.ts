@@ -104,6 +104,41 @@ describe('Rutas y sesión', () => {
     },
   );
 
+  // HU-23
+  it('lleva al gerente de solicitar un traslado a las solicitudes recibidas', async () => {
+    // Dado un gerente que está solicitando un traslado
+    conSesion('GERENTE');
+    const pantalla = await RouterTestingHarness.create('/traslados');
+
+    // Cuando pulsa el enlace de las solicitudes recibidas
+    pantalla
+      .routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/traslados/solicitudes"]')!
+      .click();
+    await pantalla.fixture.whenStable();
+
+    // Entonces llega a ellas y puede volver
+    expect(direccion()).toBe('/traslados/solicitudes');
+    const recibidas = pantalla.routeNativeElement?.querySelector('app-solicitudes-recibidas');
+    expect(recibidas?.querySelector('a[href="/traslados"]')).not.toBeNull();
+  });
+
+  it.each<Rol>(['BODEGUERO', 'CAJERO', 'ADMINISTRADOR_GENERAL'])(
+    'no deja entrar a las solicitudes recibidas al %s',
+    async (rol) => {
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/traslados/solicitudes');
+
+      expect(direccion()).toBe('/sin-permiso');
+    },
+  );
+
+  it('pide iniciar sesión para ver las solicitudes recibidas', async () => {
+    await RouterTestingHarness.create('/traslados/solicitudes');
+
+    expect(direccion()).toBe('/inicio-sesion');
+  });
+
   // HU-02 C1
   it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {
     // Dado un cajero con sesión en la pantalla de inicio

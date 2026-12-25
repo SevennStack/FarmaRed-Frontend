@@ -1,0 +1,146 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Solicitudes recibidas</h1>
+    <a class="boton boton-claro" routerLink="/traslados">Solicitar traslado</a>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (solicitudes().length) {
+    <div class="con-detalle">
+      <div class="panel">
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Cantidad</th>
+                <th scope="col">Destino</th>
+                <th scope="col" class="extra">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (traslado of solicitudes(); track traslado.id) {
+                <tr
+                  class="elegible"
+                  [class.elegida]="traslado === elegida()"
+                  (click)="elegir(traslado)"
+                >
+                  <th scope="row">
+                    <button
+                      type="button"
+                      class="nombre"
+                      [attr.aria-current]="traslado === elegida()"
+                    >
+                      {{ traslado.producto }}
+                    </button>
+                    <span class="detalle compacta">{{ traslado.estado | titlecase }}</span>
+                  </th>
+                  <td class="numero">{{ traslado.cantidad }}</td>
+                  <td>{{ traslado.destino }}</td>
+                  <td class="extra">
+                    <span class="estado">{{ traslado.estado | titlecase }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (totalPaginas() > 1) {
+          <app-paginacion
+            [pagina]="paginaActual()"
+            [totalPaginas]="totalPaginas()"
+            [totalElementos]="total() ?? 0"
+            [tamanio]="tamanioPagina"
+            (cambiar)="cargar($event)"
+          />
+        }
+      </div>
+      <app-detalle>
+        @if (elegida(); as traslado) {
+          @if (rechazando()) {
+            <form
+              class="panel formulario"
+              [formGroup]="formulario"
+              (ngSubmit)="rechazar(traslado)"
+              novalidate
+            >
+              <div>
+                <h2>Rechazar traslado</h2>
+                <p>{{ traslado.producto }}, para {{ traslado.destino }}</p>
+              </div>
+              <app-campo
+                para="motivo"
+                etiqueta="Motivo"
+                ayuda="Hasta 250 caracteres."
+                [error]="errorDe(formulario.controls.motivo)"
+              >
+                <textarea id="motivo" formControlName="motivo" rows="5"></textarea>
+              </app-campo>
+              <div class="acciones">
+                <button type="submit" class="boton boton-peligro" [disabled]="enviando()">
+                  Rechazar traslado
+                </button>
+                <button
+                  type="button"
+                  class="boton boton-secundario"
+                  [disabled]="enviando()"
+                  (click)="cancelarRechazo()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          } @else {
+            <app-vitrina>
+              <app-ilustracion dibujo="traslado" tono="menta" [escala]="1.2" />
+              <h2>{{ traslado.producto }}</h2>
+              <dl class="ficha">
+                <div>
+                  <dt>Cantidad</dt>
+                  <dd>{{ traslado.cantidad }}</dd>
+                </div>
+                <div>
+                  <dt>Destino</dt>
+                  <dd>{{ traslado.destino }}</dd>
+                </div>
+                <div>
+                  <dt>Estado</dt>
+                  <dd>{{ traslado.estado | titlecase }}</dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                class="boton boton-claro"
+                [disabled]="enviando()"
+                (click)="aprobar(traslado)"
+              >
+                Aprobar
+              </button>
+              <button
+                type="button"
+                class="boton boton-linea"
+                [disabled]="enviando()"
+                (click)="pedirMotivo()"
+              >
+                Rechazar
+              </button>
+            </app-vitrina>
+          }
+        } @else {
+          <app-vitrina>
+            <app-ilustracion dibujo="traslado" tono="menta" [escala]="1.2" />
+            <p>Elige una solicitud para aprobarla o rechazarla.</p>
+          </app-vitrina>
+        }
+      </app-detalle>
+    </div>
+  } @else if (total() === 0) {
+    <div class="panel">
+      <p role="status" class="vacio">No hay solicitudes por aprobar o rechazar.</p>
+    </div>
+  }
+</div>

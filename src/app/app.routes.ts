@@ -102,6 +102,20 @@ export const routes: Routes = [
               import('./componentes/traslados/solicitud-traslado').then((m) => m.SolicitudTraslado),
           },
           {
+            path: 'traslados/solicitudes',
+            title: 'Solicitudes recibidas - FarmaRed',
+            canMatch: [soloGerente],
+            loadComponent: () =>
+              import('./componentes/traslados/solicitudes-recibidas').then(
+                (m) => m.SolicitudesRecibidas,
+              ),
+          },
+          {
+            // Los demás roles no pasan por la ruta anterior
+            path: 'traslados/solicitudes',
+            redirectTo: '/sin-permiso',
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>
