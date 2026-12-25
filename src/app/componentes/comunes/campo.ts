@@ -49,7 +49,7 @@ export class Campo {
   constructor() {
     // Relaciona el control con su error, para los lectores de pantalla
     afterRenderEffect(() => {
-      const control = this.host.querySelector('input, select');
+      const control = this.host.querySelector('input, select, textarea');
       control?.setAttribute('aria-invalid', String(!!this.error()));
       if (this.error() || this.ayuda()) {
         control?.setAttribute('aria-describedby', `${this.para()}-nota`);

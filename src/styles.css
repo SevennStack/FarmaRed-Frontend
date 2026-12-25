@@ -174,7 +174,8 @@ dd {
 }
 
 input:not([type='checkbox']),
-select {
+select,
+textarea {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
@@ -186,8 +187,13 @@ select {
 }
 
 input[aria-invalid='true'],
-select[aria-invalid='true'] {
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
   border: 2px solid var(--coral-texto);
+}
+
+textarea {
+  resize: vertical;
 }
 
 .casilla {
