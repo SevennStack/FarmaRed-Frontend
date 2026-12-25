@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 
 import { OPCIONES } from '../opciones';
 import { AutenticacionService } from './autenticacion.service';
@@ -13,3 +13,7 @@ export const conRolPermitido: CanActivateFn = (_ruta, estado) => {
   );
   return permitida || inject(Router).parseUrl('/sin-permiso');
 };
+
+/** Para las pantallas del gerente en una opción que comparte con otro rol. */
+export const soloGerente: CanMatchFn = () =>
+  inject(AutenticacionService).sesion()?.rol === 'GERENTE';
