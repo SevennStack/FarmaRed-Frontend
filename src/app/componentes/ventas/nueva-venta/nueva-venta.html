@@ -2,8 +2,10 @@
   <div class="titulo">
     <h1>Nueva venta</h1>
   </div>
-  @if (errorCarrito()) {
-    <app-aviso tipo="error">{{ errorCarrito() }}</app-aviso>
+  @if (registrada(); as venta) {
+    <app-aviso
+      >Venta #{{ venta.id }} registrada. Total Q{{ venta.total | number: '1.2-2' }}.</app-aviso
+    >
   }
   <section class="panel" aria-labelledby="titulo-productos">
     <h2 id="titulo-productos">Productos disponibles</h2>
@@ -60,8 +62,11 @@
                           min="1"
                           step="1"
                           value="1"
+                          [disabled]="confirmando()"
                         />
-                        <button class="boton" type="submit">Agregar</button>
+                        <button class="boton" type="submit" [disabled]="confirmando()">
+                          Agregar
+                        </button>
                       </form>
                     </td>
                   </tr>
@@ -80,6 +85,9 @@
 
   <section class="panel" aria-labelledby="titulo-carrito">
     <h2 id="titulo-carrito">Carrito</h2>
+    @if (errorCarrito()) {
+      <app-aviso tipo="error">{{ errorCarrito() }}</app-aviso>
+    }
     @if (carrito().length) {
       <div class="tabla">
         <table aria-labelledby="titulo-carrito">
@@ -111,8 +119,11 @@
                       min="1"
                       step="1"
                       [value]="linea.cantidad"
+                      [disabled]="confirmando()"
                     />
-                    <button class="boton boton-secundario" type="submit">Actualizar</button>
+                    <button class="boton boton-secundario" type="submit" [disabled]="confirmando()">
+                      Actualizar
+                    </button>
                   </form>
                 </td>
                 <td class="numero">Q{{ importeEnCentavos(linea) / 100 | number: '1.2-2' }}</td>
@@ -121,6 +132,7 @@
                     type="button"
                     class="boton boton-secundario"
                     [attr.aria-label]="'Quitar ' + linea.producto.nombre"
+                    [disabled]="confirmando()"
                     (click)="quitar(linea.producto.id)"
                   >
                     Quitar
@@ -137,5 +149,20 @@
     } @else {
       <p class="vacio">El carrito está vacío.</p>
     }
+    @if (requiereReceta()) {
+      <p role="status">
+        Quita del carrito los productos que requieren receta para confirmar esta venta.
+      </p>
+    }
+    <div class="acciones">
+      <button
+        class="boton"
+        type="button"
+        [disabled]="!carrito().length || confirmando() || requiereReceta()"
+        (click)="confirmar()"
+      >
+        {{ confirmando() ? 'Registrando venta…' : 'Confirmar venta en efectivo' }}
+      </button>
+    </div>
   </section>
 </div>

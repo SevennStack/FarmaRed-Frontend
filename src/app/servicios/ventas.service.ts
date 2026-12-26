@@ -13,6 +13,13 @@ export interface ProductoParaVenta {
   existencia: number;
 }
 
+export interface VentaRegistrada {
+  id: number;
+  fechaHora: string;
+  subtotal: number;
+  total: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class VentasService {
   private readonly http = inject(HttpClient);
@@ -21,5 +28,9 @@ export class VentasService {
     return this.http.get<ProductoParaVenta[]>(`${environment.apiUrl}/ventas/productos`, {
       params: { texto },
     });
+  }
+
+  confirmar(lineas: { productoId: number; cantidad: number }[]) {
+    return this.http.post<VentaRegistrada>(`${environment.apiUrl}/ventas`, { lineas });
   }
 }

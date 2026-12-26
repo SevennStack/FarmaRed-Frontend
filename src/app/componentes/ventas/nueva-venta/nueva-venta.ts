@@ -1,11 +1,16 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { Subject, catchError, finalize, map, of, startWith, switchMap } from 'rxjs';
 
 import { leerError } from '../../../servicios/error-api';
-import { ProductoParaVenta, VentasService } from '../../../servicios/ventas.service';
+import {
+  ProductoParaVenta,
+  VentaRegistrada,
+  VentasService,
+} from '../../../servicios/ventas.service';
 import { Aviso } from '../../comunes/aviso';
 import { Campo } from '../../comunes/campo';
 
@@ -24,11 +29,17 @@ type Busqueda =
 })
 export class NuevaVenta {
   private readonly ventas = inject(VentasService);
+  private readonly destruir = inject(DestroyRef);
   private readonly consultas = new Subject<string>();
 
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly carrito = signal<LineaCarrito[]>([]);
   protected readonly errorCarrito = signal('');
+  protected readonly confirmando = signal(false);
+  protected readonly registrada = signal<VentaRegistrada | null>(null);
+  protected readonly requiereReceta = computed(() =>
+    this.carrito().some(({ producto }) => producto.requiereReceta),
+  );
   protected readonly subtotal = computed(
     () =>
       this.carrito().reduce((centavos, linea) => centavos + this.importeEnCentavos(linea), 0) / 100,
@@ -73,6 +84,45 @@ export class NuevaVenta {
   protected quitar(id: number): void {
     this.carrito.update((lineas) => lineas.filter(({ producto }) => producto.id !== id));
     this.errorCarrito.set('');
+  }
+
+  protected confirmar(): void {
+    if (this.confirmando() || !this.carrito().length || this.requiereReceta()) {
+      return;
+    }
+    const lineas = this.carrito().map(({ producto, cantidad }) => ({
+      productoId: producto.id,
+      cantidad,
+    }));
+    this.registrada.set(null);
+    this.errorCarrito.set('');
+    this.confirmando.set(true);
+    this.ventas
+      .confirmar(lineas)
+      .pipe(
+        takeUntilDestroyed(this.destruir),
+        finalize(() => this.confirmando.set(false)),
+      )
+      .subscribe({
+        next: (venta) => {
+          this.carrito.set([]);
+          this.registrada.set(venta);
+          this.consultas.next(this.texto.value.trim());
+        },
+        error: (falla: unknown) => {
+          const error = leerError(falla);
+          if (falla instanceof HttpErrorResponse && falla.status === 0) {
+            this.errorCarrito.set(
+              'Se perdió la conexión. Verifica si la venta se registró antes de volver a confirmar.',
+            );
+          } else {
+            this.errorCarrito.set(Object.values(error.campos)[0] ?? error.mensaje);
+          }
+          if (error.codigo === 'EXISTENCIA_INSUFICIENTE') {
+            this.consultas.next(this.texto.value.trim());
+          }
+        },
+      });
   }
 
   protected importeEnCentavos({ producto, cantidad }: LineaCarrito): number {
