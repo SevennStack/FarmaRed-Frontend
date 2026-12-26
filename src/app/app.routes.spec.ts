@@ -68,6 +68,30 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/traslados');
   });
 
+  // HU-16
+  it('abre el carrito al cajero y consulta productos con su token', async () => {
+    conSesion('CAJERO');
+
+    const pantalla = await RouterTestingHarness.create('/nueva-venta');
+    const http = TestBed.inject(HttpTestingController);
+    const consulta = http.expectOne(({ url }) => url === `${environment.apiUrl}/ventas/productos`);
+
+    expect(direccion()).toBe('/nueva-venta');
+    expect(pantalla.routeNativeElement?.querySelector('app-nueva-venta')).not.toBeNull();
+    expect(consulta.request.headers.get('Authorization')).toBe('Bearer token');
+    consulta.flush([]);
+    http.verify();
+  });
+
+  it('protege la ruta de nueva venta frente a otros roles', async () => {
+    conSesion('GERENTE');
+
+    await RouterTestingHarness.create('/nueva-venta');
+
+    expect(direccion()).toBe('/sin-permiso');
+    TestBed.inject(HttpTestingController).verify();
+  });
+
   // HU-22
   it('abre la solicitud de traslado al gerente', async () => {
     // Dado un gerente con sesión
