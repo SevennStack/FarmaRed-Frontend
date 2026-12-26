@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -11,13 +11,16 @@ export interface SolicitudTraslado {
   cantidad: number;
 }
 
+export type EstadoTraslado = 'SOLICITADO' | 'APROBADO' | 'ENVIADO' | 'RECIBIDO' | 'RECHAZADO';
+
 export interface Traslado extends SolicitudTraslado {
   id: number;
   producto: string;
   origen: string;
   destinoId: number;
   destino: string;
-  estado: string;
+  estado: EstadoTraslado;
+  ultimaActualizacion?: string | null;
 }
 
 export interface PaginaTraslados {
@@ -28,10 +31,17 @@ export interface PaginaTraslados {
   tamanio: number;
 }
 
+export interface CambioEstadoTraslado {
+  estado: string;
+  fechaHora: string;
+  responsable: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TrasladosService {
   private readonly http = inject(HttpClient);
   private readonly ruta = `${environment.apiUrl}/traslados`;
+  private readonly rutaReportes = `${environment.apiUrl}/reportes`;
 
   solicitar(datos: SolicitudTraslado): Observable<Traslado> {
     return this.http.post<Traslado>(this.ruta, datos);
@@ -42,6 +52,27 @@ export class TrasladosService {
     return this.http.get<PaginaTraslados>(`${this.ruta}/solicitudes`, {
       params: { pagina, tamanio },
     });
+  }
+
+  /** Consulta traslados por uno o más estados y fecha de su última actualización. */
+  consultarReporte(estados: EstadoTraslado[], fechaDesde: string, fechaHasta: string, pagina = 0,
+    tamanio = 10): Observable<PaginaTraslados> {
+    let params = new HttpParams().set('pagina', pagina).set('tamanio', tamanio);
+    for (const estado of estados) {
+      params = params.append('estados', estado);
+    }
+    if (fechaDesde) {
+      params = params.set('fechaDesde', fechaDesde);
+    }
+    if (fechaHasta) {
+      params = params.set('fechaHasta', fechaHasta);
+    }
+    return this.http.get<PaginaTraslados>(`${this.rutaReportes}/traslados`, { params });
+  }
+
+  /** Consulta los cambios de estado de un traslado en orden cronológico. */
+  consultarHistorial(id: number): Observable<CambioEstadoTraslado[]> {
+    return this.http.get<CambioEstadoTraslado[]>(`${this.rutaReportes}/traslados/${id}/historial`);
   }
 
   aprobar(id: number): Observable<Traslado> {

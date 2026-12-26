@@ -148,6 +148,21 @@ export const routes: Routes = [
                 (m) => m.FormularioUsuario,
               ),
           },
+          {
+            path: 'reportes/traslados',
+            title: 'Traslados pendientes - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/reportes/traslados-pendientes').then(
+                (m) => m.ReporteTrasladosPendientes,
+              ),
+          },
+          {
+            path: 'reportes',
+            pathMatch: 'full',
+            title: 'Reportes - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/reportes/reportes').then((m) => m.Reportes),
+          },
           ...OPCIONES.map((opcion) => ({
             path: opcion.ruta.slice(1),
             title: `${opcion.texto} - FarmaRed`,

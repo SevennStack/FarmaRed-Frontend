@@ -68,6 +68,33 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/traslados');
   });
 
+  it('muestra el hub de reportes y permite abrir el reporte de traslados', async () => {
+    // Dado un administrador general que entra a reportes
+    conSesion('ADMINISTRADOR_GENERAL');
+    const pantalla = await RouterTestingHarness.create('/reportes');
+
+    // Entonces ve el hub y los reportes que contempla el proyecto
+    expect(pantalla.routeNativeElement?.textContent).toContain('Ventas por sucursal y fechas');
+    expect(pantalla.routeNativeElement?.textContent).toContain('Productos más vendidos');
+    expect(pantalla.routeNativeElement?.textContent).toContain('Lotes por vencer');
+    expect(pantalla.routeNativeElement?.querySelector('a[href="/reportes/traslados"]')).not.toBeNull();
+    expect(pantalla.routeNativeElement?.textContent).toContain('Próximamente');
+
+    // Cuando abre el reporte disponible, se consulta con los estados pendientes predeterminados
+    pantalla.routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/reportes/traslados"]')!.click();
+    await pantalla.fixture.whenStable();
+    const consulta = TestBed.inject(HttpTestingController).expectOne(
+      ({ url }) => url === `${environment.apiUrl}/reportes/traslados`,
+    );
+    expect(consulta.request.params.getAll('estados')).toEqual(['SOLICITADO', 'APROBADO', 'ENVIADO']);
+    consulta.flush({ contenido: [], totalElementos: 0, totalPaginas: 0, pagina: 0, tamanio: 10 });
+
+    // Y llega a la pantalla de traslados sin abandonar la sección de reportes
+    expect(direccion()).toBe('/reportes/traslados');
+    expect(pantalla.routeNativeElement?.querySelector('app-reporte-traslados-pendientes')).not.toBeNull();
+    TestBed.inject(HttpTestingController).verify();
+  });
+
   // HU-16
   it('abre el carrito al cajero y consulta productos con su token', async () => {
     conSesion('CAJERO');
