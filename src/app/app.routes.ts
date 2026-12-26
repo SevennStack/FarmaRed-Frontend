@@ -46,8 +46,7 @@ export const routes: Routes = [
           {
             path: 'alertas',
             title: 'Alertas - FarmaRed',
-            loadComponent: () =>
-              import('./componentes/inventario/alertas-lotes').then((m) => m.AlertasLotes),
+            loadComponent: () => import('./componentes/inventario/alertas').then((m) => m.Alertas),
           },
           {
             path: 'productos',

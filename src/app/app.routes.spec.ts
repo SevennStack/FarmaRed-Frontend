@@ -139,17 +139,18 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/inicio-sesion');
   });
 
-  // HU-14
-  it('abre las alertas de vencimiento al gerente', async () => {
+  // HU-14 y HU-15
+  it('abre las alertas de vencimiento y de productos al gerente', async () => {
     // Dado un gerente con sesión
     conSesion('GERENTE');
 
     // Cuando abre las alertas
     const pantalla = await RouterTestingHarness.create('/alertas');
 
-    // Entonces ve la pantalla y no el aviso provisional
+    // Entonces ve las dos secciones y no el aviso provisional
     expect(direccion()).toBe('/alertas');
     expect(pantalla.routeNativeElement?.textContent).toContain('Alertas de vencimiento');
+    expect(pantalla.routeNativeElement?.textContent).toContain('Productos bajo el mínimo');
   });
 
   it.each<Rol>(['CAJERO', 'BODEGUERO', 'ADMINISTRADOR_GENERAL'])(

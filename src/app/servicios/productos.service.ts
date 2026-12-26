@@ -19,6 +19,16 @@ export interface Producto extends SolicitudProducto {
   activo: boolean;
 }
 
+export interface AlertaProducto {
+  id: number;
+  codigo: string;
+  nombre: string;
+  presentacion: string;
+  /** Unidades vigentes en la sucursal; no cuenta las vencidas. */
+  existencia: number;
+  existenciaMinima: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductosService {
   private readonly http = inject(HttpClient);
@@ -31,6 +41,11 @@ export class ProductosService {
 
   consultarCategorias(): Observable<string[]> {
     return this.http.get<string[]>(`${this.ruta}/categorias`);
+  }
+
+  /** La API usa la sucursal del gerente que inició sesión. */
+  consultarAlertas(): Observable<AlertaProducto[]> {
+    return this.http.get<AlertaProducto[]>(`${this.ruta}/alertas`);
   }
 
   registrar(datos: SolicitudProducto): Observable<Producto> {
