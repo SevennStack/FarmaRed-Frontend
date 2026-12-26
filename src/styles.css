@@ -397,6 +397,15 @@ textarea {
   border-color: var(--gris);
 }
 
+.estado-peligro {
+  color: var(--coral-texto);
+}
+
+.estado-peligro::before {
+  background: var(--coral-texto);
+  border-color: var(--coral-texto);
+}
+
 .vacio {
   padding: 2rem 0;
   color: var(--gris);

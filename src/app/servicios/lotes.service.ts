@@ -29,6 +29,18 @@ export interface PaginaLotes {
   tamanio: number;
 }
 
+export interface AlertaLote {
+  id: number;
+  productoId: number;
+  producto: string;
+  numero: string;
+  cantidad: number;
+  fechaVencimiento: string;
+  /** Cero si vence hoy; negativo si ya venció. */
+  diasRestantes: number;
+  estado: 'POR_VENCER' | 'VENCIDO';
+}
+
 export interface FiltrosLotes {
   texto?: string;
   proveedorId?: number;
@@ -53,5 +65,10 @@ export class LotesService {
       tamanio: filtros.tamanio ?? 10,
     };
     return this.http.get<PaginaLotes>(this.ruta, { params });
+  }
+
+  /** La API usa la sucursal del gerente que inició sesión. */
+  consultarAlertas(): Observable<AlertaLote[]> {
+    return this.http.get<AlertaLote[]>(`${this.ruta}/alertas`);
   }
 }
