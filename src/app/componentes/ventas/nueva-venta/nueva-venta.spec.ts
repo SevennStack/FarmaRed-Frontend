@@ -40,6 +40,18 @@ describe('NuevaVenta', () => {
     await pulsar(pantalla, 'Agregar');
   }
 
+  async function prepararVentaSinReceta(): Promise<void> {
+    await pulsar(pantalla, 'Buscar');
+    responderBusqueda('', [{ ...PRODUCTO, requiereReceta: false }]);
+    await agregar('3');
+  }
+
+  function botonConfirmar(): HTMLButtonElement {
+    return [...pagina.querySelectorAll('button')].find((boton) =>
+      /Confirmar venta en efectivo|Registrando venta/.test(boton.textContent ?? ''),
+    )!;
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -105,5 +117,48 @@ describe('NuevaVenta', () => {
 
     expect(pagina.querySelector('[role="alert"]')?.textContent).toContain('entero mayor que cero');
     expect(pagina.textContent).toContain('El carrito está vacío');
+  });
+
+  it('confirma en efectivo una sola vez, muestra el total registrado y actualiza existencias', async () => {
+    await prepararVentaSinReceta();
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    expect(botonConfirmar().disabled).toBe(true);
+    botonConfirmar().click();
+    const venta = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(venta.request.body).toEqual({ lineas: [{ productoId: 15, cantidad: 3 }] });
+    venta.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 60, total: 60 });
+    responderBusqueda('', [{ ...PRODUCTO, requiereReceta: false, existencia: 2 }]);
+
+    expect(pagina.textContent).toContain('Venta #41 registrada. Total Q60.00.');
+    expect(pagina.textContent).toContain('El carrito está vacío');
+    expect(pagina.querySelector('table tbody tr')?.textContent).toContain('2');
+  });
+
+  it('conserva el carrito cuando otra venta redujo la existencia', async () => {
+    await prepararVentaSinReceta();
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    http
+      .expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` })
+      .flush(
+        { codigo: 'EXISTENCIA_INSUFICIENTE', mensaje: 'Unidades disponibles: 2.', campos: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+    responderBusqueda('', [{ ...PRODUCTO, requiereReceta: false, existencia: 2 }]);
+
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
+      'Unidades disponibles: 2.',
+    );
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
+    expect(pagina.querySelector('.subtotal')?.textContent).toContain('Q60.00');
+    expect(botonConfirmar().disabled).toBe(false);
+  });
+
+  it('bloquea la confirmación con carrito vacío o con un producto que requiere receta', async () => {
+    expect(botonConfirmar().disabled).toBe(true);
+    await agregar('1');
+    expect(botonConfirmar().disabled).toBe(true);
+    expect(pagina.textContent).toContain('Quita del carrito los productos que requieren receta');
   });
 });
