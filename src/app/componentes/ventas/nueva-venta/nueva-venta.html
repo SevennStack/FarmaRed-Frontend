@@ -1,0 +1,141 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Nueva venta</h1>
+  </div>
+  @if (errorCarrito()) {
+    <app-aviso tipo="error">{{ errorCarrito() }}</app-aviso>
+  }
+  <section class="panel" aria-labelledby="titulo-productos">
+    <h2 id="titulo-productos">Productos disponibles</h2>
+    <form class="buscador" role="search" (submit)="buscar($event)">
+      <app-campo para="buscar-producto" etiqueta="Código o nombre">
+        <input id="buscar-producto" type="search" [formControl]="texto" autocomplete="off" />
+      </app-campo>
+      <button class="boton" type="submit">Buscar</button>
+    </form>
+    @let resultado = busqueda();
+    @switch (resultado.estado) {
+      @case ('cargando') {
+        <p role="status">Buscando productos…</p>
+      }
+      @case ('error') {
+        <app-aviso tipo="error">{{ resultado.mensaje }}</app-aviso>
+      }
+      @case ('lista') {
+        @if (resultado.productos.length) {
+          <div class="tabla">
+            <table aria-labelledby="titulo-productos">
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col" class="numero">Precio</th>
+                  <th scope="col" class="numero">Disponibles</th>
+                  <th scope="col">Receta</th>
+                  <th scope="col">Cantidad</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (producto of resultado.productos; track producto.id) {
+                  <tr>
+                    <th scope="row">
+                      {{ producto.nombre }}
+                      <span class="detalle"
+                        >{{ producto.codigo }} · {{ producto.presentacion }}</span
+                      >
+                    </th>
+                    <td class="numero">Q{{ producto.precio | number: '1.2-2' }}</td>
+                    <td class="numero">{{ producto.existencia }}</td>
+                    <td>{{ producto.requiereReceta ? 'Requiere receta' : 'Sin receta' }}</td>
+                    <td>
+                      <form
+                        class="cantidad"
+                        (submit)="agregar($event, producto, cantidad.valueAsNumber)"
+                        novalidate
+                      >
+                        <input
+                          #cantidad
+                          [id]="'agregar-' + producto.id"
+                          [attr.aria-label]="'Cantidad para agregar de ' + producto.nombre"
+                          type="number"
+                          min="1"
+                          step="1"
+                          value="1"
+                        />
+                        <button class="boton" type="submit">Agregar</button>
+                      </form>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="vacio" role="status">
+            No hay productos disponibles que coincidan con la búsqueda.
+          </p>
+        }
+      }
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="titulo-carrito">
+    <h2 id="titulo-carrito">Carrito</h2>
+    @if (carrito().length) {
+      <div class="tabla">
+        <table aria-labelledby="titulo-carrito">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="numero">Precio</th>
+              <th scope="col">Cantidad</th>
+              <th scope="col" class="numero">Importe</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (linea of carrito(); track linea.producto.id) {
+              <tr>
+                <th scope="row">{{ linea.producto.nombre }}</th>
+                <td class="numero">Q{{ linea.producto.precio | number: '1.2-2' }}</td>
+                <td>
+                  <form
+                    class="cantidad"
+                    (submit)="actualizar($event, linea, cantidad.valueAsNumber)"
+                    novalidate
+                  >
+                    <input
+                      #cantidad
+                      [id]="'editar-' + linea.producto.id"
+                      [attr.aria-label]="'Cantidad en carrito de ' + linea.producto.nombre"
+                      type="number"
+                      min="1"
+                      step="1"
+                      [value]="linea.cantidad"
+                    />
+                    <button class="boton boton-secundario" type="submit">Actualizar</button>
+                  </form>
+                </td>
+                <td class="numero">Q{{ importeEnCentavos(linea) / 100 | number: '1.2-2' }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="boton boton-secundario"
+                    [attr.aria-label]="'Quitar ' + linea.producto.nombre"
+                    (click)="quitar(linea.producto.id)"
+                  >
+                    Quitar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="subtotal" aria-live="polite">
+        <strong>Subtotal: Q{{ subtotal() | number: '1.2-2' }}</strong>
+      </p>
+    } @else {
+      <p class="vacio">El carrito está vacío.</p>
+    }
+  </section>
+</div>

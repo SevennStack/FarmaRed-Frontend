@@ -39,6 +39,12 @@ export const routes: Routes = [
         canActivateChild: [conRolPermitido],
         children: [
           {
+            path: 'nueva-venta',
+            title: 'Nueva venta - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/ventas/nueva-venta/nueva-venta').then((m) => m.NuevaVenta),
+          },
+          {
             path: 'lotes',
             title: 'Registrar lote - FarmaRed',
             component: RegistroLote,
