@@ -21,6 +21,29 @@ export interface Lote extends RegistroLote {
   existencia: number;
 }
 
+export interface DetalleExistencia {
+  id: number;
+  numero: string;
+  cantidad: number;
+  costo: number;
+  proveedor: string;
+  /** Fecha LocalDate del backend en formato YYYY-MM-DD. */
+  fechaVencimiento: string;
+  vencido: boolean;
+}
+
+export interface Existencia {
+  productoId: number;
+  codigo: string;
+  producto: string;
+  presentacion: string;
+  sucursalId: number;
+  sucursal: string;
+  disponibles: number;
+  vencidas: number;
+  lotes: DetalleExistencia[];
+}
+
 export interface PaginaLotes {
   contenido: Lote[];
   totalElementos: number;
@@ -52,6 +75,13 @@ export interface FiltrosLotes {
 export class LotesService {
   private readonly http = inject(HttpClient);
   private readonly ruta = `${environment.apiUrl}/lotes`;
+
+  consultarExistencias(productoId?: number, sucursalId?: number): Observable<Existencia[]> {
+    const params: Record<string, number> = {};
+    if (productoId !== undefined) params['productoId'] = productoId;
+    if (sucursalId !== undefined) params['sucursalId'] = sucursalId;
+    return this.http.get<Existencia[]>(`${this.ruta}/existencias`, { params });
+  }
 
   registrar(datos: RegistroLote): Observable<Lote> {
     return this.http.post<Lote>(this.ruta, datos);

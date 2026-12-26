@@ -189,6 +189,32 @@ describe('Rutas y sesión', () => {
     },
   );
 
+  it('abre existencias al gerente y carga sus catálogos', async () => {
+    conSesion('GERENTE');
+
+    const pantalla = await RouterTestingHarness.create('/existencias');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne((req) => req.url === `${environment.apiUrl}/productos`).flush([]);
+    http.expectOne(`${environment.apiUrl}/sucursales`).flush([]);
+    await pantalla.fixture.whenStable();
+
+    expect(direccion()).toBe('/existencias');
+    expect(pantalla.routeNativeElement?.querySelector('app-existencias')).not.toBeNull();
+    expect(pantalla.routeNativeElement?.textContent).toContain('Existencias');
+  });
+
+  it.each<Rol>(['CAJERO', 'BODEGUERO', 'ADMINISTRADOR_GENERAL'])(
+    'no deja abrir existencias al %s mediante URL directa',
+    async (rol) => {
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/existencias');
+
+      expect(direccion()).toBe('/sin-permiso');
+      TestBed.inject(HttpTestingController).verify();
+    },
+  );
+
   // HU-02 C1
   it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {
     // Dado un cajero con sesión en la pantalla de inicio
