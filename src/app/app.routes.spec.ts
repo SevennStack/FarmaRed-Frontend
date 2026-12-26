@@ -139,6 +139,31 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/inicio-sesion');
   });
 
+  // HU-14
+  it('abre las alertas de vencimiento al gerente', async () => {
+    // Dado un gerente con sesión
+    conSesion('GERENTE');
+
+    // Cuando abre las alertas
+    const pantalla = await RouterTestingHarness.create('/alertas');
+
+    // Entonces ve la pantalla y no el aviso provisional
+    expect(direccion()).toBe('/alertas');
+    expect(pantalla.routeNativeElement?.textContent).toContain('Alertas de vencimiento');
+  });
+
+  it.each<Rol>(['CAJERO', 'BODEGUERO', 'ADMINISTRADOR_GENERAL'])(
+    'no deja entrar a las alertas al %s',
+    async (rol) => {
+      // Dado un usuario que no es gerente, cuando abre las alertas, entonces ve que no tiene permiso
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/alertas');
+
+      expect(direccion()).toBe('/sin-permiso');
+    },
+  );
+
   // HU-02 C1
   it('cerrar sesión anula el token y bloquea las pantallas internas', async () => {
     // Dado un cajero con sesión en la pantalla de inicio
