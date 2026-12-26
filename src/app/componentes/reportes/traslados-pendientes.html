@@ -1,0 +1,132 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Reporte de traslados</h1>
+    <p class="descripcion">Por defecto se muestran los pendientes: solicitados, aprobados y enviados.</p>
+  </div>
+  <form class="filtros panel" (submit)="$event.preventDefault(); cargar()">
+    <fieldset class="estados">
+      <legend>Estados del traslado</legend>
+      @for (opcion of estadosDisponibles; track opcion.estado) {
+        <label
+          class="estado-opcion"
+          [class.seleccionado]="estadosSeleccionados().includes(opcion.estado)"
+          [for]="'estado-' + opcion.estado"
+        >
+          <input
+            class="estado-checkbox"
+            [id]="'estado-' + opcion.estado"
+            type="checkbox"
+            [checked]="estadosSeleccionados().includes(opcion.estado)"
+            (change)="cambiarEstado(opcion.estado, $event)"
+          />
+          {{ opcion.etiqueta }}
+        </label>
+      }
+    </fieldset>
+    <div class="fechas">
+      <label for="fecha-desde">
+        Última actualización desde
+        <input id="fecha-desde" type="date" [value]="fechaDesde()" (input)="actualizarFechaDesde($event)" />
+      </label>
+      <label for="fecha-hasta">
+        Última actualización hasta
+        <input id="fecha-hasta" type="date" [value]="fechaHasta()" (input)="actualizarFechaHasta($event)" />
+      </label>
+    </div>
+    <div class="acciones-filtros">
+      <button type="submit" class="boton" [disabled]="cargando()">Aplicar filtros</button>
+      <button type="button" class="boton boton-secundario" [disabled]="cargando()" (click)="restablecerFiltros()">
+        Restablecer
+      </button>
+    </div>
+  </form>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (cargando()) {
+    <p role="status">Cargando traslados…</p>
+  } @else if (reporte(); as reporte) {
+    <section class="panel">
+      @if (reporte.contenido.length) {
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Origen</th>
+                <th scope="col">Destino</th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Cantidad</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Última actualización</th>
+                <th scope="col">Historial</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (traslado of reporte.contenido; track traslado.id) {
+                <tr>
+                  <td>{{ traslado.origen }}</td>
+                  <td>{{ traslado.destino }}</td>
+                  <th scope="row">{{ traslado.producto }}</th>
+                  <td class="numero">{{ traslado.cantidad }}</td>
+                  <td><span class="estado">{{ traslado.estado | titlecase }}</span></td>
+                  <td>
+                    @if (traslado.ultimaActualizacion) {
+                      {{ traslado.ultimaActualizacion | date: 'dd/MM/yyyy HH:mm' }}
+                    } @else {
+                      Sin fecha
+                    }
+                  </td>
+                  <td>
+                    <button type="button" class="boton boton-secundario" (click)="abrirHistorial(traslado)">
+                      Ver historial
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (reporte.totalPaginas > 1) {
+          <app-paginacion
+            [pagina]="reporte.pagina"
+            [totalPaginas]="reporte.totalPaginas"
+            [totalElementos]="reporte.totalElementos"
+            [tamanio]="tamanioPagina"
+            (cambiar)="cargar($event)"
+          />
+        }
+      } @else {
+        <p role="status" class="vacio">No hay traslados para los filtros seleccionados.</p>
+      }
+    </section>
+  }
+</div>
+
+<dialog #dialogoHistorial aria-labelledby="titulo-historial" (close)="cerrarHistorial()">
+  @if (trasladoSeleccionado(); as traslado) {
+    <h2 id="titulo-historial">Historial del traslado #{{ traslado.id }}</h2>
+    <p>{{ traslado.producto }} · {{ traslado.origen }} → {{ traslado.destino }}</p>
+    @if (cargandoHistorial()) {
+      <p role="status">Cargando historial…</p>
+    } @else if (errorHistorial()) {
+      <app-aviso tipo="error">{{ errorHistorial() }}</app-aviso>
+    } @else if (historial().length) {
+      <ol class="historial-traslado">
+        @for (cambio of historial(); track $index) {
+          <li>
+            <div class="detalle-historial">
+              <strong>{{ cambio.estado | titlecase }}</strong>
+              <span>{{ cambio.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</span>
+              <span>Responsable: {{ cambio.responsable }}</span>
+            </div>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p role="status">Este traslado todavía no tiene cambios registrados.</p>
+    }
+    <div class="acciones-historial">
+      <button type="button" class="boton boton-secundario" (click)="dialogoHistorial.close()">Cerrar</button>
+    </div>
+  }
+</dialog>
