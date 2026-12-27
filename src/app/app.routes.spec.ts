@@ -166,16 +166,17 @@ describe('Rutas y sesión', () => {
     expect(pantalla.routeNativeElement?.querySelector('app-solicitud-traslado')).not.toBeNull();
   });
 
-  it('no muestra la solicitud de traslado al bodeguero', async () => {
+  // HU-24
+  it('abre los envíos de traslado al bodeguero', async () => {
     // Dado un bodeguero, que comparte la opción del menú
     conSesion('BODEGUERO');
 
     // Cuando abre los traslados
     const pantalla = await RouterTestingHarness.create('/traslados');
 
-    // Entonces no ve el formulario
+    // Entonces ve la pantalla para marcar como enviados los traslados aprobados
     expect(pantalla.routeNativeElement?.querySelector('app-solicitud-traslado')).toBeNull();
-    expect(pantalla.routeNativeElement?.textContent).toContain('todavía no está lista');
+    expect(pantalla.routeNativeElement?.querySelector('app-envios-traslados')).not.toBeNull();
   });
 
   it.each<Rol>(['CAJERO', 'ADMINISTRADOR_GENERAL'])(

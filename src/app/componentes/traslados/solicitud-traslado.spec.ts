@@ -42,6 +42,16 @@ describe('SolicitudTraslado', () => {
   const consultaDeProductos = () =>
     http.expectOne((solicitud) => solicitud.url === `${environment.apiUrl}/productos`);
   const consultaDeSucursales = () => http.expectOne(`${environment.apiUrl}/sucursales`);
+  const consultaDeMisSolicitudes = () =>
+    http.expectOne((solicitud) => solicitud.url === `${ruta}/mis-solicitudes`);
+  const solicitudesVacias = () =>
+    consultaDeMisSolicitudes().flush({
+      contenido: [],
+      totalElementos: 0,
+      totalPaginas: 0,
+      pagina: 0,
+      tamanio: 10,
+    });
   const texto = (selector: string): string =>
     fixture.nativeElement.querySelector(selector)?.textContent ?? '';
 
@@ -54,6 +64,7 @@ describe('SolicitudTraslado', () => {
       amoxicilina,
       { ...amoxicilina, id: 4, codigo: 'MED-002', nombre: 'Descontinuado', activo: false },
     ]);
+    solicitudesVacias();
     await fixture.whenStable();
     elegir(fixture, 'origenId', origen);
     elegir(fixture, 'productoId', 'MED-001 - Amoxicilina');
@@ -85,6 +96,7 @@ describe('SolicitudTraslado', () => {
       },
       { status: 201, statusText: 'Created' },
     );
+    solicitudesVacias();
     await fixture.whenStable();
 
     // Y ve el aviso con el formulario listo para otra solicitud
@@ -115,7 +127,7 @@ describe('SolicitudTraslado', () => {
 
     // Entonces ve su mensaje y conserva lo que escribió
     expect(texto('[role=alert]')).toContain(mensaje);
-    expect(texto('[role=status]')).toBe('');
+    expect(texto('[role=status]')).not.toContain('El traslado quedó solicitado');
     expect(fixture.nativeElement.querySelector('#cantidad').value).toBe('20');
     expect(fixture.nativeElement.querySelector('button[type=submit]').disabled).toBe(false);
   });
@@ -153,6 +165,7 @@ describe('SolicitudTraslado', () => {
   it('pide los tres campos', async () => {
     consultaDeSucursales().flush([]);
     consultaDeProductos().flush([]);
+    solicitudesVacias();
     await fixture.whenStable();
 
     await enviar(fixture);
@@ -171,12 +184,44 @@ describe('SolicitudTraslado', () => {
     expect(texto('#productoId')).not.toContain('Descontinuado');
   });
 
+  it('muestra mis solicitudes con el origen, estado y motivo de rechazo', async () => {
+    consultaDeSucursales().flush([]);
+    consultaDeProductos().flush([]);
+    consultaDeMisSolicitudes().flush({
+      contenido: [
+        {
+          id: 6,
+          productoId: 3,
+          producto: 'Amoxicilina',
+          origenId: 2,
+          origen: 'Norte',
+          destinoId: 1,
+          destino: 'Centro',
+          cantidad: 20,
+          estado: 'RECHAZADO',
+          motivoRechazo: 'No hay existencia suficiente',
+        },
+      ],
+      totalElementos: 1,
+      totalPaginas: 1,
+      pagina: 0,
+      tamanio: 10,
+    });
+    await fixture.whenStable();
+
+    const fila = texto('#titulo-mis-solicitudes + .tabla');
+    expect(fila).toContain('Norte');
+    expect(fila).toContain('Rechazado');
+    expect(fila).toContain('No hay existencia suficiente');
+  });
+
   it('muestra el mensaje de la API si no puede consultar las listas', async () => {
     const mensaje = 'Tu rol no permite hacer esta operación.';
     const rechazo = { codigo: 'OPERACION_NO_PERMITIDA', mensaje, campos: {} };
 
     consultaDeSucursales().flush(rechazo, { status: 403, statusText: 'Forbidden' });
     consultaDeProductos().flush(rechazo, { status: 403, statusText: 'Forbidden' });
+    consultaDeMisSolicitudes().flush(rechazo, { status: 403, statusText: 'Forbidden' });
     await fixture.whenStable();
 
     expect(texto('[role=alert]')).toContain(mensaje);

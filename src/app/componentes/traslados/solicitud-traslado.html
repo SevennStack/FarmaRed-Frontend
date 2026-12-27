@@ -69,4 +69,46 @@
       </dl>
     </app-vitrina>
   </div>
+  <section id="mis-solicitudes" class="panel" aria-labelledby="titulo-mis-solicitudes">
+    <h2 id="titulo-mis-solicitudes">Mis solicitudes de traslado</h2>
+    @if (errorSolicitudes()) {
+      <app-aviso tipo="error">{{ errorSolicitudes() }}</app-aviso>
+    } @else if (misSolicitudes().length) {
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Origen</th>
+              <th scope="col">Producto</th>
+              <th scope="col" class="numero">Cantidad</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Motivo de rechazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (traslado of misSolicitudes(); track traslado.id) {
+              <tr>
+                <td>{{ traslado.origen }}</td>
+                <th scope="row">{{ traslado.producto }}</th>
+                <td class="numero">{{ traslado.cantidad }}</td>
+                <td>{{ traslado.estado | titlecase }}</td>
+                <td>{{ traslado.motivoRechazo || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginasSolicitudes() > 1) {
+        <app-paginacion
+          [pagina]="paginaSolicitudes()"
+          [totalPaginas]="totalPaginasSolicitudes()"
+          [totalElementos]="totalSolicitudes() ?? 0"
+          [tamanio]="tamanioPaginaSolicitudes"
+          (cambiar)="cargarMisSolicitudes($event)"
+        />
+      }
+    } @else {
+      <p role="status" class="vacio">Todavía no has solicitado traslados.</p>
+    }
+  </section>
 </div>

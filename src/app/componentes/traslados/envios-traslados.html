@@ -1,0 +1,52 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Enviar traslados</h1>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (cargando()) {
+    <p role="status">Consultando traslados aprobados...</p>
+  } @else if (trasladosAprobados().length) {
+    <div class="panel tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="numero">Cantidad</th>
+            <th scope="col">Destino</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (traslado of trasladosAprobados(); track traslado.id) {
+            <tr>
+              <th scope="row">{{ traslado.producto }}</th>
+              <td class="numero">{{ traslado.cantidad }}</td>
+              <td>{{ traslado.destino }}</td>
+              <td>{{ traslado.estado | titlecase }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="boton"
+                  [disabled]="enviando() !== null"
+                  (click)="enviar(traslado)"
+                >
+                  {{ enviando() === traslado.id ? 'Marcando...' : 'Marcar como enviado' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="panel">
+      <p role="status" class="vacio">No hay traslados aprobados por enviar.</p>
+    </div>
+  }
+</div>
