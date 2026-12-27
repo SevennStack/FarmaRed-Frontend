@@ -12,6 +12,69 @@
   margin-block: 1.5rem;
 }
 
+.datos-afiliacion {
+  display: grid;
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+  padding: 1.25rem;
+  background: var(--menta-claro);
+  border: 1px solid var(--borde);
+  border-left: 0.3rem solid var(--petroleo);
+  border-radius: var(--redondeo-panel);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.datos-afiliacion.afiliacion-activa {
+  background: var(--menta-suave);
+  border-color: var(--petroleo);
+}
+
+.encabezado-afiliacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.encabezado-afiliacion h3 {
+  font-size: 1.05rem;
+}
+
+.ayuda-afiliacion {
+  margin-top: 0.25rem;
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+.opcion-afiliacion {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: fit-content;
+  padding: 0.6rem 0.85rem;
+  color: var(--petroleo-oscuro);
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--redondeo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opcion-afiliacion input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--petroleo);
+}
+
+.campo-tarjeta {
+  max-width: 32rem;
+}
+
+.resumen-venta p {
+  margin-block: 0.35rem;
+}
+
 .datos-receta h3 {
   grid-column: 1 / -1;
   margin: 0;

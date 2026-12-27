@@ -17,12 +17,15 @@ export interface VentaRegistrada {
   id: number;
   fechaHora: string;
   subtotal: number;
+  descuento: number;
   total: number;
 }
 
-/** Datos que el cajero envía para confirmar una venta y su receta opcional. */
+/** Datos que el cajero envía para confirmar una venta, su receta y afiliación opcionales. */
 export interface SolicitudVenta {
   lineas: { productoId: number; cantidad: number }[];
+  clienteAfiliado: boolean;
+  numeroTarjeta?: string;
   numeroColegiado?: string;
   nombrePaciente?: string;
 }

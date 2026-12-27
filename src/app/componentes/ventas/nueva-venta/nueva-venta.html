@@ -4,7 +4,8 @@
   </div>
   @if (registrada(); as venta) {
     <app-aviso
-      >Venta #{{ venta.id }} registrada. Total Q{{ venta.total | number: '1.2-2' }}.</app-aviso
+      >Venta #{{ venta.id }} registrada. Subtotal Q{{ venta.subtotal | number: '1.2-2' }}. Descuento
+      Q{{ venta.descuento | number: '1.2-2' }}. Total Q{{ venta.total | number: '1.2-2' }}.</app-aviso
     >
   }
   <section class="panel" aria-labelledby="titulo-productos">
@@ -143,9 +144,54 @@
           </tbody>
         </table>
       </div>
-      <p class="subtotal" aria-live="polite">
-        <strong>Subtotal: Q{{ subtotal() | number: '1.2-2' }}</strong>
-      </p>
+      <div class="resumen-venta" aria-live="polite">
+        <p class="subtotal">Subtotal: Q{{ subtotal() | number: '1.2-2' }}</p>
+        <p class="descuento">Descuento por afiliación: Q{{ descuento() | number: '1.2-2' }}</p>
+        <p class="total"><strong>Total: Q{{ total() | number: '1.2-2' }}</strong></p>
+      </div>
+      <section
+        class="datos-afiliacion"
+        [class.afiliacion-activa]="clienteAfiliado()"
+        aria-labelledby="titulo-afiliacion"
+      >
+        <div class="encabezado-afiliacion">
+          <div>
+            <h3 id="titulo-afiliacion">Afiliación del cliente</h3>
+            <p id="ayuda-afiliacion" class="ayuda-afiliacion">
+              Activa esta opción si el cliente presenta una tarjeta; se aplicará un descuento del 10 %.
+            </p>
+          </div>
+          <label class="opcion-afiliacion" for="cliente-afiliado">
+            <input
+              id="cliente-afiliado"
+              type="checkbox"
+              aria-describedby="ayuda-afiliacion"
+              [checked]="clienteAfiliado()"
+              [disabled]="confirmando()"
+              (change)="cambiarAfiliacion($event)"
+            />
+            <span>Cliente afiliado</span>
+          </label>
+        </div>
+        @if (clienteAfiliado()) {
+          <div class="campo-tarjeta">
+            <app-campo para="numero-tarjeta" etiqueta="Número de tarjeta de afiliación">
+              <input
+                id="numero-tarjeta"
+                type="text"
+                maxlength="30"
+                autocomplete="off"
+                aria-describedby="ayuda-tarjeta"
+                required
+                [formControl]="numeroTarjeta"
+              />
+            </app-campo>
+            <p id="ayuda-tarjeta" class="ayuda-afiliacion">
+              El número quedará asociado a esta venta.
+            </p>
+          </div>
+        }
+      </section>
     } @else {
       <p class="vacio">El carrito está vacío.</p>
     }
