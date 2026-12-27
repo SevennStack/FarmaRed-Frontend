@@ -150,15 +150,35 @@
       <p class="vacio">El carrito está vacío.</p>
     }
     @if (requiereReceta()) {
-      <p role="status">
-        Quita del carrito los productos que requieren receta para confirmar esta venta.
-      </p>
+      <div class="datos-receta" aria-labelledby="titulo-receta">
+        <h3 id="titulo-receta">Datos de la receta</h3>
+        <app-campo para="numero-colegiado" etiqueta="Número de colegiado">
+          <input
+            id="numero-colegiado"
+            type="text"
+            maxlength="20"
+            autocomplete="off"
+            required
+            [formControl]="numeroColegiado"
+          />
+        </app-campo>
+        <app-campo para="nombre-paciente" etiqueta="Nombre del paciente">
+          <input
+            id="nombre-paciente"
+            type="text"
+            maxlength="120"
+            autocomplete="name"
+            required
+            [formControl]="nombrePaciente"
+          />
+        </app-campo>
+      </div>
     }
     <div class="acciones">
       <button
         class="boton"
         type="button"
-        [disabled]="!carrito().length || confirmando() || requiereReceta()"
+        [disabled]="!carrito().length || confirmando()"
         (click)="confirmar()"
       >
         {{ confirmando() ? 'Registrando venta…' : 'Confirmar venta en efectivo' }}
