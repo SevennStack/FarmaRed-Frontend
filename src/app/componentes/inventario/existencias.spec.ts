@@ -95,7 +95,16 @@ describe('Existencias', () => {
 
     expect(pantalla.querySelector('#producto')?.textContent).toContain('MED-001');
     expect(pantalla.querySelector('#sucursal')?.textContent).toContain('Centro');
-    expect(pantalla.querySelector('button')?.hasAttribute('disabled')).toBe(true);
+    expect(pantalla.querySelector('app-campo label[for="producto"]')?.textContent).toContain(
+      'Producto',
+    );
+    expect(pantalla.querySelector('app-campo label[for="sucursal"]')?.textContent).toContain(
+      'Sucursal',
+    );
+    expect(pantalla.querySelectorAll('form.filtros-existencias > app-campo')).toHaveLength(2);
+    const boton = pantalla.querySelector('button');
+    expect(boton?.classList.contains('boton')).toBe(true);
+    expect(boton?.hasAttribute('disabled')).toBe(true);
   });
 
   it('consulta por producto y muestra 50 disponibles, 10 vencidas y el detalle', () => {
@@ -124,9 +133,29 @@ describe('Existencias', () => {
 
     expect(pantalla.querySelector('tbody')?.textContent).toContain('50');
     expect(pantalla.querySelector('tbody')?.textContent).toContain('10');
-    expect(pantalla.querySelector('summary')?.textContent).toContain('3 lotes');
-    (pantalla.querySelector('summary') as HTMLElement).click();
+    expect(pantalla.querySelector('.cantidad-disponible')?.textContent).toContain('50');
+    expect(pantalla.querySelector('.cantidad-vencida')?.textContent).toContain('10');
+    const botonLotes = pantalla.querySelector('.boton-expandir') as HTMLButtonElement;
+    const filaPrincipal = botonLotes.closest('tr');
+    const filaDetalle = filaPrincipal?.nextElementSibling as HTMLTableRowElement;
+    expect(botonLotes.type).toBe('button');
+    expect(botonLotes.textContent).toContain('Ver 3 lotes');
+    expect(botonLotes.getAttribute('aria-expanded')).toBe('false');
+    expect(botonLotes.getAttribute('aria-controls')).toBe('detalle-lotes-1-3');
+    expect(filaPrincipal?.classList.contains('fila-existencia')).toBe(true);
+    expect(filaDetalle.classList.contains('fila-detalle')).toBe(true);
+    expect(filaDetalle.cells[0].colSpan).toBe(6);
+    expect(filaDetalle.hidden).toBe(true);
+
+    botonLotes.click();
     fixture.detectChanges();
+    const detalleAccesible = filaDetalle.querySelector('.tabla-lotes');
+    expect(detalleAccesible?.getAttribute('role')).toBe('region');
+    expect(detalleAccesible?.getAttribute('tabindex')).toBe('0');
+    expect(detalleAccesible?.getAttribute('aria-label')).toContain('Paracetamol');
+    expect(botonLotes.getAttribute('aria-expanded')).toBe('true');
+    expect(botonLotes.textContent).toContain('Ocultar lotes');
+    expect(filaDetalle.hidden).toBe(false);
     expect(pantalla.querySelector('tbody')?.textContent).toContain('LOT-10');
     expect(pantalla.querySelector('tbody')?.textContent).toContain('LOT-12');
     expect(pantalla.querySelector('tbody')?.textContent).toContain('Q 4.25');
@@ -134,6 +163,18 @@ describe('Existencias', () => {
     expect(pantalla.querySelector('tbody')?.textContent).toContain('Vigente');
     expect(pantalla.querySelector('tbody')?.textContent).toContain('Vencido');
     expect(pantalla.querySelector('tbody')?.textContent).toContain('2027-06-30');
+    TestBed.inject(HttpTestingController).expectNone((req) =>
+      req.url.endsWith('/lotes/existencias'),
+    );
+
+    botonLotes.click();
+    fixture.detectChanges();
+    expect(botonLotes.getAttribute('aria-expanded')).toBe('false');
+    expect(botonLotes.textContent).toContain('Ver 3 lotes');
+    expect(filaDetalle.hidden).toBe(true);
+    TestBed.inject(HttpTestingController).expectNone((req) =>
+      req.url.endsWith('/lotes/existencias'),
+    );
   });
 
   it('consulta solo por sucursal y envía únicamente sucursalId', () => {
@@ -193,15 +234,121 @@ describe('Existencias', () => {
         },
       ]);
     fixture.detectChanges();
-    const filas = fixture.nativeElement.querySelectorAll(
-      '.pagina > section.panel:last-child > .tabla > table > tbody > tr',
-    );
+    const filas = fixture.nativeElement.querySelectorAll('.fila-existencia');
 
     expect(filas).toHaveLength(2);
     expect(filas[0].textContent).toContain('Centro');
     expect(filas[0].textContent).toContain('50');
     expect(filas[1].textContent).toContain('Norte');
     expect(filas[1].textContent).toContain('7');
+  });
+
+  it('expande varias combinaciones de producto y sucursal sin solicitudes adicionales', () => {
+    const fixture = abrir();
+    consultar(fixture, 'Paracetamol');
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne((req) => req.url.endsWith('/lotes/existencias'))
+      .flush([
+        {
+          productoId: 1,
+          codigo: 'MED-001',
+          producto: 'Paracetamol',
+          presentacion: 'Caja de 20 tabletas',
+          sucursalId: 3,
+          sucursal: 'Centro',
+          disponibles: 50,
+          vencidas: 0,
+          lotes: [detalleVigente],
+        },
+        {
+          productoId: 1,
+          codigo: 'MED-001',
+          producto: 'Paracetamol',
+          presentacion: 'Caja de 20 tabletas',
+          sucursalId: 4,
+          sucursal: 'Norte',
+          disponibles: 20,
+          vencidas: 0,
+          lotes: [segundoDetalleVigente],
+        },
+      ]);
+    fixture.detectChanges();
+
+    const filas = fixture.nativeElement.querySelectorAll('.fila-existencia');
+    const botones = fixture.nativeElement.querySelectorAll(
+      '.boton-expandir',
+    ) as NodeListOf<HTMLButtonElement>;
+    const detalles = fixture.nativeElement.querySelectorAll(
+      '.fila-detalle',
+    ) as NodeListOf<HTMLTableRowElement>;
+    expect(filas).toHaveLength(2);
+    expect(botones).toHaveLength(2);
+    expect(detalles).toHaveLength(2);
+    expect(botones[0].getAttribute('aria-controls')).not.toBe(
+      botones[1].getAttribute('aria-controls'),
+    );
+
+    botones[0].click();
+    fixture.detectChanges();
+    expect(botones[0].getAttribute('aria-expanded')).toBe('true');
+    expect(botones[1].getAttribute('aria-expanded')).toBe('false');
+    expect(detalles[0].hidden).toBe(false);
+    expect(detalles[1].hidden).toBe(true);
+
+    botones[1].click();
+    fixture.detectChanges();
+    expect(botones[0].getAttribute('aria-expanded')).toBe('true');
+    expect(botones[1].getAttribute('aria-expanded')).toBe('true');
+    expect(detalles[0].hidden).toBe(false);
+    expect(detalles[1].hidden).toBe(false);
+    http.expectNone((req) => req.url.endsWith('/lotes/existencias'));
+  });
+
+  it('limpia las expansiones al cambiar filtros y al iniciar otra consulta', () => {
+    const fixture = abrir();
+    consultar(fixture, 'Paracetamol');
+    const http = TestBed.inject(HttpTestingController);
+    const respuesta = [
+      {
+        productoId: 1,
+        codigo: 'MED-001',
+        producto: 'Paracetamol',
+        presentacion: 'Caja de 20 tabletas',
+        sucursalId: 3,
+        sucursal: 'Centro',
+        disponibles: 30,
+        vencidas: 0,
+        lotes: [detalleVigente],
+      },
+    ];
+    http.expectOne((req) => req.url.endsWith('/lotes/existencias')).flush(respuesta);
+    fixture.detectChanges();
+
+    const boton = fixture.nativeElement.querySelector('.boton-expandir') as HTMLButtonElement;
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+
+    const componente = fixture.componentInstance as unknown as {
+      productoId: number | null;
+      cambiarFiltros: () => void;
+      consultar: () => void;
+      estaExpandido: (existencia: (typeof respuesta)[number]) => boolean;
+    };
+    componente.productoId = 2;
+    componente.cambiarFiltros();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.fila-existencia')).toBeNull();
+    expect(componente.estaExpandido(respuesta[0])).toBe(false);
+
+    componente.productoId = 1;
+    componente.consultar();
+    http.expectOne((req) => req.url.endsWith('/lotes/existencias')).flush(respuesta);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('.boton-expandir')?.getAttribute('aria-expanded'),
+    ).toBe('false');
   });
 
   it('indica que no hay lotes en una combinación sin inventario', () => {
@@ -226,6 +373,8 @@ describe('Existencias', () => {
 
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('0');
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('No hay lotes');
+    expect(fixture.nativeElement.querySelector('.cantidad-disponible')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.cantidad-vencida')).toBeNull();
   });
 
   it('distingue una combinación con solo lotes vencidos', () => {
@@ -250,7 +399,9 @@ describe('Existencias', () => {
 
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('0');
     expect(fixture.nativeElement.querySelector('tbody')?.textContent).toContain('10');
-    expect(fixture.nativeElement.querySelector('summary')?.textContent).toContain('1 lote');
+    expect(fixture.nativeElement.querySelector('.boton-expandir')?.textContent).toContain(
+      'Ver 1 lote',
+    );
   });
 
   it('limpia el resultado al cambiar los filtros', () => {
