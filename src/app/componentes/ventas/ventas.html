@@ -1,0 +1,245 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Ventas</h1>
+  </div>
+
+  <section class="panel" aria-labelledby="titulo-filtros">
+    <h2 id="titulo-filtros">Consultar ventas</h2>
+    @if (error()) {
+      <app-aviso tipo="error">{{ error() }}</app-aviso>
+    }
+    @if (mensaje()) {
+      <app-aviso>{{ mensaje() }}</app-aviso>
+    }
+    <form class="filtros filtros-ventas" (ngSubmit)="consultar()">
+      <app-campo para="numero-venta" etiqueta="Número de venta">
+        <input
+          id="numero-venta"
+          name="id"
+          type="number"
+          min="1"
+          step="1"
+          inputmode="numeric"
+          [ngModel]="idFiltro()"
+          (ngModelChange)="idFiltro.set($event)"
+          [disabled]="consultando()"
+        />
+      </app-campo>
+      <app-campo para="fecha-venta" etiqueta="Fecha">
+        <input
+          id="fecha-venta"
+          name="fecha"
+          type="date"
+          [ngModel]="fechaFiltro()"
+          (ngModelChange)="fechaFiltro.set($event)"
+          [disabled]="consultando()"
+        />
+      </app-campo>
+      <app-campo para="estado-venta" etiqueta="Estado">
+        <select
+          id="estado-venta"
+          name="estado"
+          [ngModel]="estadoFiltro()"
+          (ngModelChange)="estadoFiltro.set($event)"
+          [disabled]="consultando()"
+        >
+          <option value="">Todos</option>
+          <option value="REGISTRADA">Registrada</option>
+          <option value="ANULADA">Anulada</option>
+        </select>
+      </app-campo>
+      <div class="acciones-filtros">
+        <button type="submit" class="boton boton-consultar" [disabled]="consultando()">
+          {{ consultando() ? 'Consultando…' : 'Consultar' }}
+        </button>
+        <button
+          type="button"
+          class="boton boton-secundario"
+          [disabled]="consultando()"
+          (click)="limpiarFiltros()"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="titulo-resultados">
+    <h2 id="titulo-resultados" tabindex="-1">Resultados</h2>
+    @if (consultando()) {
+      <p role="status">Cargando ventas…</p>
+    }
+    @if (resultados(); as pagina) {
+      @if (pagina.contenido.length) {
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Número de venta</th>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Cajero</th>
+                <th scope="col" class="numero">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="opciones">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (venta of pagina.contenido; track venta.id) {
+                <tr>
+                  <th scope="row">{{ venta.id }}</th>
+                  <td>{{ venta.fechaHora | date: 'dd/MM/yyyy, HH:mm' }}</td>
+                  <td>{{ venta.cajero }}</td>
+                  <td class="numero">Q {{ venta.total | number: '1.2-2' }}</td>
+                  <td>
+                    <span class="estado" [class.estado-inactivo]="venta.estado === 'ANULADA'">
+                      {{ venta.estado === 'ANULADA' ? 'Anulada' : 'Registrada' }}
+                    </span>
+                  </td>
+                  <td class="opciones">
+                    @if (venta.estado === 'REGISTRADA') {
+                      <button
+                        type="button"
+                        class="enlace enlace-peligro"
+                        [disabled]="anulando() || consultando()"
+                        (click)="abrirAnulacion(venta, $event)"
+                      >
+                        Anular
+                      </button>
+                    } @else if (esAnulacionValida(venta)) {
+                      <button
+                        type="button"
+                        class="enlace"
+                        aria-haspopup="dialog"
+                        (click)="abrirAuditoria(venta, $event)"
+                      >
+                        Ver anulación
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginacion
+          [pagina]="pagina.pagina"
+          [totalPaginas]="pagina.totalPaginas"
+          [totalElementos]="pagina.totalElementos"
+          [tamanio]="pagina.tamanio"
+          (cambiar)="cambiarPagina($event)"
+        />
+      } @else {
+        <p role="status" class="vacio">No hay ventas para los filtros seleccionados.</p>
+      }
+    } @else if (!consultando() && !error()) {
+      <p role="status">Cargando ventas…</p>
+    }
+  </section>
+
+  <dialog
+    #dialogoAnulacion
+    aria-labelledby="titulo-anular-venta"
+    aria-describedby="aviso-restauracion"
+    (cancel)="protegerCierreMientrasAnula($event)"
+    (close)="dialogoCerrado()"
+  >
+    @if (seleccionada(); as venta) {
+      <h2 id="titulo-anular-venta">¿Anular la venta {{ venta.id }}?</h2>
+      <dl class="resumen-venta">
+        <div>
+          <dt>Fecha y hora</dt>
+          <dd>{{ venta.fechaHora | date: 'dd/MM/yyyy, HH:mm' }}</dd>
+        </div>
+        <div>
+          <dt>Cajero</dt>
+          <dd>{{ venta.cajero }}</dd>
+        </div>
+        <div>
+          <dt>Total original</dt>
+          <dd>Q {{ venta.total | number: '1.2-2' }}</dd>
+        </div>
+      </dl>
+      <p id="aviso-restauracion" class="advertencia">
+        Al confirmar, las unidades volverán a los lotes originales de esta venta.
+      </p>
+      <app-campo
+        para="motivo-anulacion"
+        etiqueta="Motivo de anulación"
+        [error]="
+          motivo().length && !motivo().trim()
+            ? 'Escribe el motivo de la anulación.'
+            : motivo().length > 250
+              ? 'El motivo no puede superar 250 caracteres.'
+              : ''
+        "
+        ayuda="Es obligatorio. Máximo 250 caracteres."
+      >
+        <textarea
+          #motivoAnulacion
+          id="motivo-anulacion"
+          name="motivoAnulacion"
+          rows="4"
+          maxlength="250"
+          required
+          [ngModel]="motivo()"
+          (ngModelChange)="motivo.set($event)"
+          [disabled]="anulando()"
+        ></textarea>
+      </app-campo>
+      <p class="contador" aria-live="polite">{{ motivo().length }} / 250 caracteres</p>
+      @if (error()) {
+        <app-aviso tipo="error">{{ error() }}</app-aviso>
+      }
+      <div class="acciones acciones-dialogo">
+        <button
+          type="button"
+          class="boton boton-secundario"
+          [disabled]="anulando()"
+          (click)="cerrarDialogo()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="boton boton-peligro"
+          [disabled]="!motivoValido() || anulando()"
+          (click)="confirmarAnulacion()"
+        >
+          {{ anulando() ? 'Anulando…' : 'Confirmar anulación' }}
+        </button>
+      </div>
+    }
+  </dialog>
+
+  <dialog
+    #dialogoAuditoria
+    id="dialogo-auditoria"
+    aria-labelledby="titulo-auditoria"
+    (close)="auditoriaCerrada()"
+  >
+    @if (seleccionada(); as venta) {
+      @if (venta.anulacion; as anulacion) {
+        <h2 id="titulo-auditoria">Anulación de la venta {{ venta.id }}</h2>
+        <dl class="resumen-venta auditoria">
+          <div>
+            <dt>Motivo</dt>
+            <dd>{{ anulacion.motivo }}</dd>
+          </div>
+          <div>
+            <dt>Fecha y hora</dt>
+            <dd>{{ anulacion.fechaAnulacion | date: 'dd/MM/yyyy, HH:mm' }}</dd>
+          </div>
+          <div>
+            <dt>Gerente responsable</dt>
+            <dd>{{ anulacion.gerente }}</dd>
+          </div>
+        </dl>
+        <div class="acciones acciones-dialogo">
+          <button type="button" class="boton boton-secundario" (click)="dialogoAuditoria.close()">
+            Cerrar
+          </button>
+        </div>
+      }
+    }
+  </dialog>
+</div>
