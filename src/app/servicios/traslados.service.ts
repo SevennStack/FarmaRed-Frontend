@@ -20,6 +20,7 @@ export interface Traslado extends SolicitudTraslado {
   destinoId: number;
   destino: string;
   estado: EstadoTraslado;
+  motivoRechazo?: string | null;
   ultimaActualizacion?: string | null;
 }
 
@@ -54,6 +55,13 @@ export class TrasladosService {
     });
   }
 
+  /** Solicitudes de la sucursal del gerente, en cualquier estado. */
+  consultarMisSolicitudes(pagina = 0, tamanio = 10): Observable<PaginaTraslados> {
+    return this.http.get<PaginaTraslados>(`${this.ruta}/mis-solicitudes`, {
+      params: { pagina, tamanio },
+    });
+  }
+
   /** Consulta traslados por uno o más estados y fecha de su última actualización. */
   consultarReporte(estados: EstadoTraslado[], fechaDesde: string, fechaHasta: string, pagina = 0,
     tamanio = 10): Observable<PaginaTraslados> {
@@ -77,6 +85,17 @@ export class TrasladosService {
 
   aprobar(id: number): Observable<Traslado> {
     return this.http.patch<Traslado>(`${this.ruta}/${id}/aprobacion`, null);
+  }
+
+  /** Solo los traslados aprobados que salen de la sucursal del bodeguero. */
+  consultarEnvios(pagina = 0, tamanio = 10): Observable<PaginaTraslados> {
+    return this.http.get<PaginaTraslados>(`${this.ruta}/envios`, {
+      params: { pagina, tamanio },
+    });
+  }
+
+  enviar(id: number): Observable<Traslado> {
+    return this.http.patch<Traslado>(`${this.ruta}/${id}/envio`, null);
   }
 
   rechazar(id: number, motivo: string): Observable<Traslado> {

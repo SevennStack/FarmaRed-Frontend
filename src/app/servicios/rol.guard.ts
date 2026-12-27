@@ -17,3 +17,7 @@ export const conRolPermitido: CanActivateFn = (_ruta, estado) => {
 /** Para las pantallas del gerente en una opción que comparte con otro rol. */
 export const soloGerente: CanMatchFn = () =>
   inject(AutenticacionService).sesion()?.rol === 'GERENTE';
+
+/** Para las pantallas de salida de mercadería del bodeguero. */
+export const soloBodeguero: CanMatchFn = () =>
+  inject(AutenticacionService).sesion()?.rol === 'BODEGUERO';

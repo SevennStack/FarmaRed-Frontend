@@ -5,7 +5,7 @@ import { SinPermiso } from './componentes/comunes/sin-permiso';
 import { Estructura } from './componentes/estructura/estructura';
 import { RegistroLote } from './componentes/inventario/registro-lote';
 import { OPCIONES } from './opciones';
-import { conRolPermitido, soloGerente } from './servicios/rol.guard';
+import { conRolPermitido, soloBodeguero, soloGerente } from './servicios/rol.guard';
 import { conSesionIniciada, sinSesionIniciada } from './servicios/sesion.guard';
 
 export const routes: Routes = [
@@ -33,8 +33,8 @@ export const routes: Routes = [
         title: 'Sin permiso - FarmaRed',
         component: SinPermiso,
       },
-      {
-        // Pantallas de cada rol. Los roles se definen en OPCIONES
+          {
+            // Pantallas de cada rol. Los roles se definen en OPCIONES
         path: '',
         canActivateChild: [conRolPermitido],
         children: [
@@ -116,12 +116,19 @@ export const routes: Routes = [
               ),
           },
           {
-            // El bodeguero comparte la opción, pero no solicita: sigue viendo el aviso provisional
+            // El gerente solicita traslados; el bodeguero usa la ruta siguiente para enviarlos.
             path: 'traslados',
             title: 'Solicitar traslado - FarmaRed',
             canMatch: [soloGerente],
             loadComponent: () =>
               import('./componentes/traslados/solicitud-traslado').then((m) => m.SolicitudTraslado),
+          },
+          {
+            path: 'traslados',
+            title: 'Enviar traslados - FarmaRed',
+            canMatch: [soloBodeguero],
+            loadComponent: () =>
+              import('./componentes/traslados/envios-traslados').then((m) => m.EnviosTraslados),
           },
           {
             path: 'traslados/solicitudes',
