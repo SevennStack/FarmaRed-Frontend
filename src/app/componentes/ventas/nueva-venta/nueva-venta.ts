@@ -118,7 +118,7 @@ export class NuevaVenta {
           } else {
             this.errorCarrito.set(Object.values(error.campos)[0] ?? error.mensaje);
           }
-          if (error.codigo === 'EXISTENCIA_INSUFICIENTE') {
+          if (error.codigo === 'EXISTENCIA_INSUFICIENTE' || error.codigo === 'LOTES_VENCIDOS') {
             this.consultas.next(this.texto.value.trim());
           }
         },

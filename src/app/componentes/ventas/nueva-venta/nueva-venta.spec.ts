@@ -155,6 +155,29 @@ describe('NuevaVenta', () => {
     expect(botonConfirmar().disabled).toBe(false);
   });
 
+  it('muestra el rechazo por lotes vencidos y actualiza la búsqueda de productos', async () => {
+    await prepararVentaSinReceta();
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    http
+      .expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` })
+      .flush(
+        {
+          codigo: 'LOTES_VENCIDOS',
+          mensaje: 'Solo hay lotes vencidos para Amoxicilina.',
+          campos: {},
+        },
+        { status: 409, statusText: 'Conflict' },
+      );
+    responderBusqueda('', []);
+
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
+      'Solo hay lotes vencidos para Amoxicilina.',
+    );
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
+    expect(botonConfirmar().disabled).toBe(false);
+  });
+
   it('bloquea la confirmación con carrito vacío o con un producto que requiere receta', async () => {
     expect(botonConfirmar().disabled).toBe(true);
     await agregar('1');
