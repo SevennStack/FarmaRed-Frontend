@@ -46,6 +46,14 @@ describe('NuevaVenta', () => {
     await agregar('3');
   }
 
+  async function marcarAfiliacion(): Promise<void> {
+    const afiliado = pagina.querySelector<HTMLInputElement>('#cliente-afiliado')!;
+    afiliado.checked = true;
+    afiliado.dispatchEvent(new Event('change'));
+    await pantalla.whenStable();
+    pantalla.detectChanges();
+  }
+
   function botonConfirmar(): HTMLButtonElement {
     return [...pagina.querySelectorAll('button')].find((boton) =>
       /Confirmar venta en efectivo|Registrando venta/.test(boton.textContent ?? ''),
@@ -122,17 +130,55 @@ describe('NuevaVenta', () => {
   it('confirma en efectivo una sola vez, muestra el total registrado y actualiza existencias', async () => {
     await prepararVentaSinReceta();
 
+    expect(pagina.querySelector('.descuento')?.textContent).toContain('Q0.00');
+    expect(pagina.querySelector('.total')?.textContent).toContain('Q60.00');
     await pulsar(pantalla, 'Confirmar venta en efectivo');
     expect(botonConfirmar().disabled).toBe(true);
     botonConfirmar().click();
     const venta = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
-    expect(venta.request.body).toEqual({ lineas: [{ productoId: 15, cantidad: 3 }] });
-    venta.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 60, total: 60 });
+    expect(venta.request.body).toEqual({
+      lineas: [{ productoId: 15, cantidad: 3 }],
+      clienteAfiliado: false,
+    });
+    venta.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 60, descuento: 0, total: 60 });
     responderBusqueda('', [{ ...PRODUCTO, requiereReceta: false, existencia: 2 }]);
 
-    expect(pagina.textContent).toContain('Venta #41 registrada. Total Q60.00.');
+    expect(pagina.textContent).toContain('Venta #41 registrada. Subtotal Q60.00. Descuento Q0.00. Total Q60.00.');
     expect(pagina.textContent).toContain('El carrito está vacío');
     expect(pagina.querySelector('table tbody tr')?.textContent).toContain('2');
+  });
+
+  it('aplica el 10% al subtotal, envía la tarjeta y muestra los importes registrados', async () => {
+    await prepararVentaSinReceta();
+    await marcarAfiliacion();
+    escribir(pantalla, 'numero-tarjeta', ' TARJETA-01 ');
+
+    expect(pagina.querySelector('.subtotal')?.textContent).toContain('Q60.00');
+    expect(pagina.querySelector('.descuento')?.textContent).toContain('Q6.00');
+    expect(pagina.querySelector('.total')?.textContent).toContain('Q54.00');
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    const venta = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(venta.request.body).toEqual({
+      lineas: [{ productoId: 15, cantidad: 3 }],
+      clienteAfiliado: true,
+      numeroTarjeta: 'TARJETA-01',
+    });
+    venta.flush({ id: 42, fechaHora: '2026-12-26T09:00:00', subtotal: 60, descuento: 6, total: 54 });
+    responderBusqueda('', []);
+
+    expect(pagina.textContent).toContain('Venta #42 registrada. Subtotal Q60.00. Descuento Q6.00. Total Q54.00.');
+  });
+
+  it('rechaza la confirmación de afiliación cuando falta el número de tarjeta', async () => {
+    await prepararVentaSinReceta();
+    await marcarAfiliacion();
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain('Escribe el número de tarjeta.');
+    http.expectNone({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
   });
 
   it('conserva el carrito cuando otra venta redujo la existencia', async () => {
@@ -195,13 +241,14 @@ describe('NuevaVenta', () => {
     const solicitud = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
     expect(solicitud.request.body).toEqual({
       lineas: [{ productoId: 15, cantidad: 1 }],
+      clienteAfiliado: false,
       numeroColegiado: '12345',
       nombrePaciente: 'Ana López',
     });
-    solicitud.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 20, total: 20 });
+    solicitud.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 20, descuento: 0, total: 20 });
     responderBusqueda('', []);
 
-    expect(pagina.textContent).toContain('Venta #41 registrada. Total Q20.00.');
+    expect(pagina.textContent).toContain('Venta #41 registrada. Subtotal Q20.00. Descuento Q0.00. Total Q20.00.');
     expect(pagina.textContent).toContain('El carrito está vacío');
   });
 

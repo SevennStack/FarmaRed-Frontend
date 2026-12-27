@@ -36,6 +36,8 @@ export class NuevaVenta {
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly numeroColegiado = new FormControl('', { nonNullable: true });
   protected readonly nombrePaciente = new FormControl('', { nonNullable: true });
+  protected readonly numeroTarjeta = new FormControl('', { nonNullable: true });
+  protected readonly clienteAfiliado = signal(false);
   protected readonly carrito = signal<LineaCarrito[]>([]);
   protected readonly errorCarrito = signal('');
   protected readonly confirmando = signal(false);
@@ -43,10 +45,15 @@ export class NuevaVenta {
   protected readonly requiereReceta = computed(() =>
     this.carrito().some(({ producto }) => producto.requiereReceta),
   );
-  protected readonly subtotal = computed(
-    () =>
-      this.carrito().reduce((centavos, linea) => centavos + this.importeEnCentavos(linea), 0) / 100,
+  protected readonly subtotalEnCentavos = computed(() =>
+    this.carrito().reduce((centavos, linea) => centavos + this.importeEnCentavos(linea), 0),
   );
+  protected readonly subtotal = computed(() => this.subtotalEnCentavos() / 100);
+  protected readonly descuentoEnCentavos = computed(() =>
+    this.clienteAfiliado() ? Math.round(this.subtotalEnCentavos() * 0.1) : 0,
+  );
+  protected readonly descuento = computed(() => this.descuentoEnCentavos() / 100);
+  protected readonly total = computed(() => (this.subtotalEnCentavos() - this.descuentoEnCentavos()) / 100);
   protected readonly busqueda = toSignal(
     this.consultas.pipe(
       startWith(''),
@@ -90,13 +97,27 @@ export class NuevaVenta {
     this.limpiarDatosRecetaSiNoSeRequiere();
   }
 
+  protected cambiarAfiliacion(evento: Event): void {
+    const afiliado = (evento.target as HTMLInputElement).checked;
+    this.clienteAfiliado.set(afiliado);
+    if (!afiliado) {
+      this.numeroTarjeta.setValue('');
+    }
+  }
+
   protected confirmar(): void {
     if (this.confirmando() || !this.carrito().length) {
       return;
     }
     const recetaRequerida = this.requiereReceta();
+    const clienteAfiliado = this.clienteAfiliado();
+    const numeroTarjeta = this.numeroTarjeta.value.trim();
     const numeroColegiado = this.numeroColegiado.value.trim();
     const nombrePaciente = this.nombrePaciente.value.trim();
+    if (clienteAfiliado && !numeroTarjeta) {
+      this.errorCarrito.set('Escribe el número de tarjeta.');
+      return;
+    }
     if (recetaRequerida && !numeroColegiado) {
       this.errorCarrito.set('Escribe el número de colegiado.');
       return;
@@ -110,7 +131,11 @@ export class NuevaVenta {
         productoId: producto.id,
         cantidad,
       })),
+      clienteAfiliado,
     };
+    if (clienteAfiliado) {
+      solicitud.numeroTarjeta = numeroTarjeta;
+    }
     if (recetaRequerida) {
       solicitud.numeroColegiado = numeroColegiado;
       solicitud.nombrePaciente = nombrePaciente;
@@ -127,6 +152,8 @@ export class NuevaVenta {
       .subscribe({
         next: (venta) => {
           this.carrito.set([]);
+          this.clienteAfiliado.set(false);
+          this.numeroTarjeta.setValue('');
           this.numeroColegiado.setValue('');
           this.nombrePaciente.setValue('');
           this.registrada.set(venta);
