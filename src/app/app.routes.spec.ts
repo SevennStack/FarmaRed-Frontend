@@ -77,21 +77,31 @@ describe('Rutas y sesión', () => {
     expect(pantalla.routeNativeElement?.textContent).toContain('Ventas por sucursal y fechas');
     expect(pantalla.routeNativeElement?.textContent).toContain('Productos más vendidos');
     expect(pantalla.routeNativeElement?.textContent).toContain('Lotes por vencer');
-    expect(pantalla.routeNativeElement?.querySelector('a[href="/reportes/traslados"]')).not.toBeNull();
+    expect(
+      pantalla.routeNativeElement?.querySelector('a[href="/reportes/traslados"]'),
+    ).not.toBeNull();
     expect(pantalla.routeNativeElement?.textContent).toContain('Próximamente');
 
     // Cuando abre el reporte disponible, se consulta con los estados pendientes predeterminados
-    pantalla.routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/reportes/traslados"]')!.click();
+    pantalla
+      .routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/reportes/traslados"]')!
+      .click();
     await pantalla.fixture.whenStable();
     const consulta = TestBed.inject(HttpTestingController).expectOne(
       ({ url }) => url === `${environment.apiUrl}/reportes/traslados`,
     );
-    expect(consulta.request.params.getAll('estados')).toEqual(['SOLICITADO', 'APROBADO', 'ENVIADO']);
+    expect(consulta.request.params.getAll('estados')).toEqual([
+      'SOLICITADO',
+      'APROBADO',
+      'ENVIADO',
+    ]);
     consulta.flush({ contenido: [], totalElementos: 0, totalPaginas: 0, pagina: 0, tamanio: 10 });
 
     // Y llega a la pantalla de traslados sin abandonar la sección de reportes
     expect(direccion()).toBe('/reportes/traslados');
-    expect(pantalla.routeNativeElement?.querySelector('app-reporte-traslados-pendientes')).not.toBeNull();
+    expect(
+      pantalla.routeNativeElement?.querySelector('app-reporte-traslados-pendientes'),
+    ).not.toBeNull();
     TestBed.inject(HttpTestingController).verify();
   });
 
@@ -118,6 +128,30 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/sin-permiso');
     TestBed.inject(HttpTestingController).verify();
   });
+
+  it('abre la consulta de ventas del gerente', async () => {
+    conSesion('GERENTE');
+
+    const pantalla = await RouterTestingHarness.create('/ventas');
+    const consulta = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.url === `${environment.apiUrl}/ventas`,
+    );
+    expect(direccion()).toBe('/ventas');
+    expect(pantalla.routeNativeElement?.querySelector('app-ventas')).not.toBeNull();
+    consulta.flush({ contenido: [], totalElementos: 0, totalPaginas: 0, pagina: 0, tamanio: 10 });
+  });
+
+  it.each<Rol>(['CAJERO', 'BODEGUERO', 'ADMINISTRADOR_GENERAL'])(
+    'rechaza la ruta de ventas al rol %s',
+    async (rol) => {
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/ventas');
+
+      expect(direccion()).toBe('/sin-permiso');
+      TestBed.inject(HttpTestingController).verify();
+    },
+  );
 
   // HU-22
   it('abre la solicitud de traslado al gerente', async () => {

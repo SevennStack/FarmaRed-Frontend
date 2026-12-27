@@ -45,6 +45,11 @@ export const routes: Routes = [
               import('./componentes/ventas/nueva-venta/nueva-venta').then((m) => m.NuevaVenta),
           },
           {
+            path: 'ventas',
+            title: 'Ventas - FarmaRed',
+            loadComponent: () => import('./componentes/ventas/ventas').then((m) => m.Ventas),
+          },
+          {
             path: 'lotes',
             title: 'Registrar lote - FarmaRed',
             component: RegistroLote,
@@ -166,8 +171,7 @@ export const routes: Routes = [
             path: 'reportes',
             pathMatch: 'full',
             title: 'Reportes - FarmaRed',
-            loadComponent: () =>
-              import('./componentes/reportes/reportes').then((m) => m.Reportes),
+            loadComponent: () => import('./componentes/reportes/reportes').then((m) => m.Reportes),
           },
           ...OPCIONES.map((opcion) => ({
             path: opcion.ruta.slice(1),

@@ -30,6 +30,50 @@ export interface SolicitudVenta {
   nombrePaciente?: string;
 }
 
+export type EstadoVenta = 'REGISTRADA' | 'ANULADA';
+
+/** Datos de auditoría de una venta anulada que devuelve la API. */
+export interface AnulacionRegistrada {
+  ventaId: number;
+  estado: 'ANULADA';
+  motivo: string;
+  fechaAnulacion: string;
+  gerenteId: number;
+  gerente: string;
+}
+
+/** Información visible en el listado del gerente. */
+export interface VentaConsultada {
+  id: number;
+  fechaHora: string;
+  cajero: string;
+  total: number;
+  estado: EstadoVenta;
+  anulacion: AnulacionRegistrada | null;
+}
+
+export interface PaginaVentas {
+  contenido: VentaConsultada[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanio: number;
+}
+
+export interface FiltrosVenta {
+  id?: number;
+  fecha?: string;
+  estado?: EstadoVenta;
+  pagina?: number;
+  tamanio?: number;
+}
+
+export interface SolicitudAnulacion {
+  motivo: string;
+}
+
+export type RespuestaAnulacion = AnulacionRegistrada;
+
 @Injectable({ providedIn: 'root' })
 export class VentasService {
   private readonly http = inject(HttpClient);
@@ -42,5 +86,24 @@ export class VentasService {
 
   confirmar(solicitud: SolicitudVenta) {
     return this.http.post<VentaRegistrada>(`${environment.apiUrl}/ventas`, solicitud);
+  }
+
+  consultar(filtros: FiltrosVenta = {}) {
+    const params: Record<string, string> = {
+      pagina: String(filtros.pagina ?? 0),
+      tamanio: String(filtros.tamanio ?? 10),
+    };
+    if (filtros.id !== undefined) params['id'] = String(filtros.id);
+    if (filtros.fecha) params['fecha'] = filtros.fecha;
+    if (filtros.estado) params['estado'] = filtros.estado;
+
+    return this.http.get<PaginaVentas>(`${environment.apiUrl}/ventas`, { params });
+  }
+
+  anular(id: number, solicitud: SolicitudAnulacion) {
+    return this.http.post<RespuestaAnulacion>(
+      `${environment.apiUrl}/ventas/${id}/anulacion`,
+      solicitud,
+    );
   }
 }
