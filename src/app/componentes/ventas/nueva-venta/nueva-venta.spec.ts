@@ -178,10 +178,49 @@ describe('NuevaVenta', () => {
     expect(botonConfirmar().disabled).toBe(false);
   });
 
-  it('bloquea la confirmación con carrito vacío o con un producto que requiere receta', async () => {
-    expect(botonConfirmar().disabled).toBe(true);
+  it('muestra los campos de receta cuando el carrito contiene un producto que la requiere', async () => {
     await agregar('1');
+
+    expect(pagina.querySelector('#numero-colegiado')).not.toBeNull();
+    expect(pagina.querySelector('#nombre-paciente')).not.toBeNull();
+    expect(botonConfirmar().disabled).toBe(false);
+  });
+
+  it('envía y limpia los datos de receta cuando se registra la venta', async () => {
+    await agregar('1');
+    escribir(pantalla, 'numero-colegiado', ' 12345 ');
+    escribir(pantalla, 'nombre-paciente', ' Ana López ');
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    const solicitud = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(solicitud.request.body).toEqual({
+      lineas: [{ productoId: 15, cantidad: 1 }],
+      numeroColegiado: '12345',
+      nombrePaciente: 'Ana López',
+    });
+    solicitud.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 20, total: 20 });
+    responderBusqueda('', []);
+
+    expect(pagina.textContent).toContain('Venta #41 registrada. Total Q20.00.');
+    expect(pagina.textContent).toContain('El carrito está vacío');
+  });
+
+  it.each([
+    ['', 'Ana López', 'Escribe el número de colegiado.'],
+    ['12345', '  ', 'Escribe el nombre del paciente.'],
+  ])('indica el dato de receta que falta', async (numero, paciente, mensaje) => {
+    await agregar('1');
+    escribir(pantalla, 'numero-colegiado', numero);
+    escribir(pantalla, 'nombre-paciente', paciente);
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(mensaje);
+    http.expectNone({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '1');
+  });
+
+  it('bloquea la confirmación con el carrito vacío', async () => {
     expect(botonConfirmar().disabled).toBe(true);
-    expect(pagina.textContent).toContain('Quita del carrito los productos que requieren receta');
   });
 });

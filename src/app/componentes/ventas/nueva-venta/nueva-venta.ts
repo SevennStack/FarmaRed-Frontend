@@ -8,6 +8,7 @@ import { Subject, catchError, finalize, map, of, startWith, switchMap } from 'rx
 import { leerError } from '../../../servicios/error-api';
 import {
   ProductoParaVenta,
+  SolicitudVenta,
   VentaRegistrada,
   VentasService,
 } from '../../../servicios/ventas.service';
@@ -33,6 +34,8 @@ export class NuevaVenta {
   private readonly consultas = new Subject<string>();
 
   protected readonly texto = new FormControl('', { nonNullable: true });
+  protected readonly numeroColegiado = new FormControl('', { nonNullable: true });
+  protected readonly nombrePaciente = new FormControl('', { nonNullable: true });
   protected readonly carrito = signal<LineaCarrito[]>([]);
   protected readonly errorCarrito = signal('');
   protected readonly confirmando = signal(false);
@@ -84,21 +87,39 @@ export class NuevaVenta {
   protected quitar(id: number): void {
     this.carrito.update((lineas) => lineas.filter(({ producto }) => producto.id !== id));
     this.errorCarrito.set('');
+    this.limpiarDatosRecetaSiNoSeRequiere();
   }
 
   protected confirmar(): void {
-    if (this.confirmando() || !this.carrito().length || this.requiereReceta()) {
+    if (this.confirmando() || !this.carrito().length) {
       return;
     }
-    const lineas = this.carrito().map(({ producto, cantidad }) => ({
-      productoId: producto.id,
-      cantidad,
-    }));
+    const recetaRequerida = this.requiereReceta();
+    const numeroColegiado = this.numeroColegiado.value.trim();
+    const nombrePaciente = this.nombrePaciente.value.trim();
+    if (recetaRequerida && !numeroColegiado) {
+      this.errorCarrito.set('Escribe el número de colegiado.');
+      return;
+    }
+    if (recetaRequerida && !nombrePaciente) {
+      this.errorCarrito.set('Escribe el nombre del paciente.');
+      return;
+    }
+    const solicitud: SolicitudVenta = {
+      lineas: this.carrito().map(({ producto, cantidad }) => ({
+        productoId: producto.id,
+        cantidad,
+      })),
+    };
+    if (recetaRequerida) {
+      solicitud.numeroColegiado = numeroColegiado;
+      solicitud.nombrePaciente = nombrePaciente;
+    }
     this.registrada.set(null);
     this.errorCarrito.set('');
     this.confirmando.set(true);
     this.ventas
-      .confirmar(lineas)
+      .confirmar(solicitud)
       .pipe(
         takeUntilDestroyed(this.destruir),
         finalize(() => this.confirmando.set(false)),
@@ -106,6 +127,8 @@ export class NuevaVenta {
       .subscribe({
         next: (venta) => {
           this.carrito.set([]);
+          this.numeroColegiado.setValue('');
+          this.nombrePaciente.setValue('');
           this.registrada.set(venta);
           this.consultas.next(this.texto.value.trim());
         },
@@ -148,5 +171,12 @@ export class NuevaVenta {
         : [...lineas, nuevaLinea],
     );
     this.errorCarrito.set('');
+  }
+
+  private limpiarDatosRecetaSiNoSeRequiere(): void {
+    if (!this.requiereReceta()) {
+      this.numeroColegiado.setValue('');
+      this.nombrePaciente.setValue('');
+    }
   }
 }
