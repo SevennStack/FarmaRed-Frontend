@@ -58,7 +58,8 @@ export class Reportes {
     },
     {
       nombre: 'Ventas por sucursal y fechas',
-      descripcion: 'Consulta las ventas realizadas en una sucursal durante un rango de fechas.',
+      descripcion: 'Compara las ventas realizadas en todas las sucursales durante un rango de fechas.',
+      ruta: '/reportes/ventas',
     },
     {
       nombre: 'Productos más vendidos',
