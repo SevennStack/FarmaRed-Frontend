@@ -16,6 +16,7 @@ import { Paginacion } from '../comunes/paginacion';
     }
     .filtros {
       display: grid;
+      grid-template-columns: minmax(0, 2fr) auto;
       gap: 1rem;
     }
     .fechas {
@@ -31,6 +32,7 @@ import { Paginacion } from '../comunes/paginacion';
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
+      align-self: end;
       gap: 0.75rem;
     }
     .acciones-filtros .boton {
