@@ -64,6 +64,36 @@ export interface AlertaLote {
   estado: 'POR_VENCER' | 'VENCIDO';
 }
 
+/** Lote de cualquier sucursal, para el reporte del administrador general. */
+export interface LotePorVencer {
+  id: number;
+  sucursalId: number;
+  sucursal: string;
+  productoId: number;
+  producto: string;
+  numero: string;
+  cantidad: number;
+  fechaVencimiento: string;
+  estado: AlertaLote['estado'];
+}
+
+export interface PaginaLotesPorVencer {
+  contenido: LotePorVencer[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanio: number;
+}
+
+/** Las fechas van juntas. Sin ellas, la API usa los próximos 30 días. */
+export interface FiltrosLotesPorVencer {
+  sucursalId?: number;
+  fechaDesde?: string;
+  fechaHasta?: string;
+  pagina?: number;
+  tamanio?: number;
+}
+
 export interface FiltrosLotes {
   texto?: string;
   proveedorId?: number;
@@ -100,5 +130,19 @@ export class LotesService {
   /** La API usa la sucursal del gerente que inició sesión. */
   consultarAlertas(): Observable<AlertaLote[]> {
     return this.http.get<AlertaLote[]>(`${this.ruta}/alertas`);
+  }
+
+  /** De una sucursal o de todas, primero el que vence antes. */
+  consultarPorVencer(filtros: FiltrosLotesPorVencer = {}): Observable<PaginaLotesPorVencer> {
+    const { sucursalId, fechaDesde, fechaHasta, pagina = 0, tamanio = 10 } = filtros;
+    const params = {
+      ...(sucursalId ? { sucursalId } : {}),
+      ...(fechaDesde && fechaHasta ? { fechaDesde, fechaHasta } : {}),
+      pagina,
+      tamanio,
+    };
+    return this.http.get<PaginaLotesPorVencer>(`${environment.apiUrl}/reportes/lotes-por-vencer`, {
+      params,
+    });
   }
 }

@@ -69,6 +69,7 @@ export class Reportes {
     {
       nombre: 'Lotes por vencer',
       descripcion: 'Consulta los lotes próximos a vencer para dar seguimiento al inventario.',
+      ruta: '/reportes/lotes-por-vencer',
     },
   ];
 }

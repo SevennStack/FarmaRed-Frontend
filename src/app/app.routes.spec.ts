@@ -77,10 +77,13 @@ describe('Rutas y sesión', () => {
     expect(pantalla.routeNativeElement?.textContent).toContain('Ventas por sucursal y fechas');
     expect(pantalla.routeNativeElement?.textContent).toContain('Productos más vendidos');
     expect(pantalla.routeNativeElement?.textContent).toContain('Lotes por vencer');
-    expect(
-      pantalla.routeNativeElement?.querySelector('a[href="/reportes/traslados"]'),
-    ).not.toBeNull();
-    expect(pantalla.routeNativeElement?.textContent).toContain('Próximamente');
+    const enlaces = [...pantalla.routeNativeElement!.querySelectorAll('a.reporte')];
+    expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
+      '/reportes/traslados',
+      '/reportes/ventas',
+      '/reportes/productos-mas-vendidos',
+      '/reportes/lotes-por-vencer',
+    ]);
 
     // Cuando abre el reporte disponible, se consulta con los estados pendientes predeterminados
     pantalla
@@ -104,6 +107,37 @@ describe('Rutas y sesión', () => {
     ).not.toBeNull();
     TestBed.inject(HttpTestingController).verify();
   });
+
+  // HU-29
+  it('abre el reporte de lotes por vencer desde el hub de reportes', async () => {
+    // Dado un administrador general en los reportes
+    conSesion('ADMINISTRADOR_GENERAL');
+    const pantalla = await RouterTestingHarness.create('/reportes');
+
+    // Cuando abre el de lotes por vencer
+    pantalla
+      .routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/reportes/lotes-por-vencer"]')!
+      .click();
+    await pantalla.fixture.whenStable();
+
+    // Entonces llega a su pantalla
+    expect(direccion()).toBe('/reportes/lotes-por-vencer');
+    expect(
+      pantalla.routeNativeElement?.querySelector('app-reporte-lotes-por-vencer'),
+    ).not.toBeNull();
+  });
+
+  it.each<Rol>(['GERENTE', 'CAJERO', 'BODEGUERO'])(
+    'no deja entrar al reporte de lotes por vencer al %s',
+    async (rol) => {
+      // Dado un usuario que no es administrador general, cuando abre el reporte, entonces no tiene permiso
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/reportes/lotes-por-vencer');
+
+      expect(direccion()).toBe('/sin-permiso');
+    },
+  );
 
   // HU-16
   it('abre el carrito al cajero y consulta productos con su token', async () => {
