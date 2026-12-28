@@ -40,6 +40,17 @@ import { Paginacion } from '../comunes/paginacion';
       min-height: 0;
       padding: 0 1rem;
     }
+    @media (max-width: 40rem) {
+      .filtros {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .acciones-filtros {
+        justify-content: stretch;
+      }
+      .acciones-filtros .boton {
+        flex: 1 1 auto;
+      }
+    }
   `,
 })
 export class ReporteVentasPorSucursal {
