@@ -167,6 +167,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'reportes/productos-mas-vendidos',
+            title: 'Productos más vendidos - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/reportes/productos-mas-vendidos').then(
+                (m) => m.ReporteProductosMasVendidos,
+              ),
+          },
+          {
             path: 'reportes/ventas',
             title: 'Ventas por sucursal y fechas - FarmaRed',
             loadComponent: () =>
