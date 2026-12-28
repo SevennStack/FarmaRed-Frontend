@@ -191,6 +191,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'reportes/lotes-por-vencer',
+            title: 'Lotes por vencer - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/reportes/lotes-por-vencer').then(
+                (m) => m.ReporteLotesPorVencer,
+              ),
+          },
+          {
             path: 'reportes',
             pathMatch: 'full',
             title: 'Reportes - FarmaRed',
