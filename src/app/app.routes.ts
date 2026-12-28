@@ -167,6 +167,14 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'reportes/ventas',
+            title: 'Ventas por sucursal y fechas - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/reportes/ventas-por-sucursal').then(
+                (m) => m.ReporteVentasPorSucursal,
+              ),
+          },
+          {
             path: 'reportes/traslados',
             title: 'Traslados pendientes - FarmaRed',
             loadComponent: () =>

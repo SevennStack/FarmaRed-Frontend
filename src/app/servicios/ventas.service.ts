@@ -60,6 +60,21 @@ export interface PaginaVentas {
   tamanio: number;
 }
 
+export interface ReporteVentasSucursal {
+  sucursalId: number;
+  sucursal: string;
+  cantidadVentas: number;
+  total: number;
+}
+
+export interface PaginaReporteVentas {
+  contenido: ReporteVentasSucursal[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanio: number;
+}
+
 export interface FiltrosVenta {
   id?: number;
   fecha?: string;
@@ -98,6 +113,12 @@ export class VentasService {
     if (filtros.estado) params['estado'] = filtros.estado;
 
     return this.http.get<PaginaVentas>(`${environment.apiUrl}/ventas`, { params });
+  }
+
+  consultarReporteSucursal(fechaDesde: string, fechaHasta: string, pagina = 0, tamanio = 10) {
+    return this.http.get<PaginaReporteVentas>(`${environment.apiUrl}/reportes/ventas`, {
+      params: { fechaDesde, fechaHasta, pagina, tamanio },
+    });
   }
 
   anular(id: number, solicitud: SolicitudAnulacion) {
