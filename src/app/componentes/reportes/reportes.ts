@@ -64,6 +64,7 @@ export class Reportes {
     {
       nombre: 'Productos más vendidos',
       descripcion: 'Identifica los productos con mayor movimiento en la cadena.',
+      ruta: '/reportes/productos-mas-vendidos',
     },
     {
       nombre: 'Lotes por vencer',

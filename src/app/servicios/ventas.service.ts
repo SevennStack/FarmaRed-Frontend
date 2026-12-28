@@ -75,6 +75,20 @@ export interface PaginaReporteVentas {
   tamanio: number;
 }
 
+export interface ProductoMasVendido {
+  productoId: number;
+  producto: string;
+  cantidadVendida: number;
+}
+
+export interface PaginaProductosMasVendidos {
+  contenido: ProductoMasVendido[];
+  totalElementos: number;
+  totalPaginas: number;
+  pagina: number;
+  tamanio: number;
+}
+
 export interface FiltrosVenta {
   id?: number;
   fecha?: string;
@@ -117,6 +131,12 @@ export class VentasService {
 
   consultarReporteSucursal(fechaDesde: string, fechaHasta: string, pagina = 0, tamanio = 10) {
     return this.http.get<PaginaReporteVentas>(`${environment.apiUrl}/reportes/ventas`, {
+      params: { fechaDesde, fechaHasta, pagina, tamanio },
+    });
+  }
+
+  consultarProductosMasVendidos(fechaDesde: string, fechaHasta: string, pagina = 0, tamanio = 10) {
+    return this.http.get<PaginaProductosMasVendidos>(`${environment.apiUrl}/reportes/productos-mas-vendidos`, {
       params: { fechaDesde, fechaHasta, pagina, tamanio },
     });
   }
