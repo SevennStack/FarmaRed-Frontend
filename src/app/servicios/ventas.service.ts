@@ -26,6 +26,7 @@ export interface SolicitudVenta {
   lineas: { productoId: number; cantidad: number }[];
   clienteAfiliado: boolean;
   numeroTarjeta?: string;
+  registrarTarjetaNueva?: boolean;
   numeroColegiado?: string;
   nombrePaciente?: string;
 }

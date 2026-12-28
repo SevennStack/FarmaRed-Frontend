@@ -231,4 +231,14 @@
       </button>
     </div>
   </section>
+  <app-confirmacion
+    #confirmacionTarjeta
+    titulo="Tarjeta no registrada"
+    accion="Registrar y continuar"
+    (confirmado)="registrarTarjetaYContinuar()"
+    (cancelado)="cancelarRegistroTarjeta()"
+  >
+    La tarjeta indicada no está registrada. ¿Deseas registrarla como tarjeta activa de afiliado y continuar con esta venta?
+    Si cancelas, no se registrará la tarjeta ni la venta.
+  </app-confirmacion>
 </div>

@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import {
 } from '../../../servicios/ventas.service';
 import { Aviso } from '../../comunes/aviso';
 import { Campo } from '../../comunes/campo';
+import { Confirmacion } from '../../comunes/confirmacion';
 
 type LineaCarrito = { producto: ProductoParaVenta; cantidad: number };
 
@@ -24,7 +25,7 @@ type Busqueda =
 
 @Component({
   selector: 'app-nueva-venta',
-  imports: [Aviso, Campo, DecimalPipe, ReactiveFormsModule],
+  imports: [Aviso, Campo, Confirmacion, DecimalPipe, ReactiveFormsModule],
   templateUrl: './nueva-venta.html',
   styleUrl: './nueva-venta.css',
 })
@@ -32,6 +33,8 @@ export class NuevaVenta {
   private readonly ventas = inject(VentasService);
   private readonly destruir = inject(DestroyRef);
   private readonly consultas = new Subject<string>();
+  private readonly confirmacionTarjeta = viewChild.required(Confirmacion);
+  private readonly solicitudTarjetaPendiente = signal<SolicitudVenta | null>(null);
 
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly numeroColegiado = new FormControl('', { nonNullable: true });
@@ -140,17 +143,39 @@ export class NuevaVenta {
       solicitud.numeroColegiado = numeroColegiado;
       solicitud.nombrePaciente = nombrePaciente;
     }
+    this.enviarVenta(solicitud);
+  }
+
+  protected registrarTarjetaYContinuar(): void {
+    const solicitud = this.solicitudTarjetaPendiente();
+    if (!solicitud || this.confirmando()) {
+      return;
+    }
+    this.solicitudTarjetaPendiente.set(null);
+    this.enviarVenta({ ...solicitud, registrarTarjetaNueva: true });
+  }
+
+  protected cancelarRegistroTarjeta(): void {
+    this.solicitudTarjetaPendiente.set(null);
+    this.errorCarrito.set('No se registró la tarjeta ni se confirmó la venta.');
+  }
+
+  protected importeEnCentavos({ producto, cantidad }: LineaCarrito): number {
+    return Math.round(producto.precio * 100) * cantidad;
+  }
+
+  private enviarVenta(solicitud: SolicitudVenta): void {
     this.registrada.set(null);
     this.errorCarrito.set('');
     this.confirmando.set(true);
-    this.ventas
-      .confirmar(solicitud)
+    this.ventas.confirmar(solicitud)
       .pipe(
         takeUntilDestroyed(this.destruir),
         finalize(() => this.confirmando.set(false)),
       )
       .subscribe({
         next: (venta) => {
+          this.solicitudTarjetaPendiente.set(null);
           this.carrito.set([]);
           this.clienteAfiliado.set(false);
           this.numeroTarjeta.setValue('');
@@ -161,6 +186,11 @@ export class NuevaVenta {
         },
         error: (falla: unknown) => {
           const error = leerError(falla);
+          if (error.codigo === 'TARJETA_NO_REGISTRADA') {
+            this.solicitudTarjetaPendiente.set(solicitud);
+            this.confirmacionTarjeta().abrir();
+            return;
+          }
           if (falla instanceof HttpErrorResponse && falla.status === 0) {
             this.errorCarrito.set(
               'Se perdió la conexión. Verifica si la venta se registró antes de volver a confirmar.',
@@ -173,10 +203,6 @@ export class NuevaVenta {
           }
         },
       });
-  }
-
-  protected importeEnCentavos({ producto, cantidad }: LineaCarrito): number {
-    return Math.round(producto.precio * 100) * cantidad;
   }
 
   private guardarCantidad(producto: ProductoParaVenta, cantidad: number, previa = 0): void {

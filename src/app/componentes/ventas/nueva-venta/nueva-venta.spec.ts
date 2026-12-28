@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
-import { escribir, pulsar } from '../../../pruebas';
+import { escribir, pulsar, simularDialogos } from '../../../pruebas';
 import { ProductoParaVenta } from '../../../servicios/ventas.service';
 import { NuevaVenta } from './nueva-venta';
 
@@ -61,6 +61,7 @@ describe('NuevaVenta', () => {
   }
 
   beforeEach(() => {
+    simularDialogos();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -148,7 +149,7 @@ describe('NuevaVenta', () => {
     expect(pagina.querySelector('table tbody tr')?.textContent).toContain('2');
   });
 
-  it('aplica el 10% al subtotal, envía la tarjeta y muestra los importes registrados', async () => {
+  it('pregunta antes de registrar una tarjeta nueva y confirma la venta solo con aceptación', async () => {
     await prepararVentaSinReceta();
     await marcarAfiliacion();
     escribir(pantalla, 'numero-tarjeta', ' TARJETA-01 ');
@@ -158,16 +159,63 @@ describe('NuevaVenta', () => {
     expect(pagina.querySelector('.total')?.textContent).toContain('Q54.00');
 
     await pulsar(pantalla, 'Confirmar venta en efectivo');
+    const intentoInicial = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
+    expect(intentoInicial.request.body).toEqual({
+      lineas: [{ productoId: 15, cantidad: 3 }],
+      clienteAfiliado: true,
+      numeroTarjeta: 'TARJETA-01',
+    });
+    intentoInicial.flush(
+      {
+        codigo: 'TARJETA_NO_REGISTRADA',
+        mensaje: 'La tarjeta de afiliación no está registrada.',
+        campos: {},
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await pantalla.whenStable();
+    pantalla.detectChanges();
+
+    expect(pagina.querySelector('dialog')?.textContent).toContain('no está registrada');
+    expect(pagina.querySelector('dialog')?.textContent).toContain('tarjeta activa de afiliado');
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
+
+    await pulsar(pantalla, 'Registrar y continuar');
     const venta = http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` });
     expect(venta.request.body).toEqual({
       lineas: [{ productoId: 15, cantidad: 3 }],
       clienteAfiliado: true,
       numeroTarjeta: 'TARJETA-01',
+      registrarTarjetaNueva: true,
     });
     venta.flush({ id: 42, fechaHora: '2026-12-26T09:00:00', subtotal: 60, descuento: 6, total: 54 });
     responderBusqueda('', []);
 
     expect(pagina.textContent).toContain('Venta #42 registrada. Subtotal Q60.00. Descuento Q6.00. Total Q54.00.');
+  });
+
+  it('si se rechaza registrar una tarjeta desconocida, conserva el carrito y no reintenta la venta', async () => {
+    await prepararVentaSinReceta();
+    await marcarAfiliacion();
+    escribir(pantalla, 'numero-tarjeta', 'TARJETA-NUEVA');
+
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    http
+      .expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` })
+      .flush(
+        { codigo: 'TARJETA_NO_REGISTRADA', mensaje: 'Tarjeta no registrada.', campos: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await pantalla.whenStable();
+    pantalla.detectChanges();
+
+    await pulsar(pantalla, 'Cancelar');
+
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
+      'No se registró la tarjeta ni se confirmó la venta.',
+    );
+    expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
+    http.expectNone({ method: 'POST', url: `${environment.apiUrl}/ventas` });
   });
 
   it('rechaza la confirmación de afiliación cuando falta el número de tarjeta', async () => {
