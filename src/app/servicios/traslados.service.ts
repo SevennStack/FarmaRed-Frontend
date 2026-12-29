@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 
-/** No incluye el destino: la API usa la sucursal del gerente que inició sesión. */
+/** No incluye el destino: la API usa la sucursal del gerente que inicio sesion. */
 export interface SolicitudTraslado {
   origenId: number;
   productoId: number;
@@ -96,6 +96,18 @@ export class TrasladosService {
 
   enviar(id: number): Observable<Traslado> {
     return this.http.patch<Traslado>(`${this.ruta}/${id}/envio`, null);
+  }
+
+  /** Solo los traslados enviados hacia la sucursal del bodeguero. */
+  consultarRecepciones(pagina = 0, tamanio = 10): Observable<PaginaTraslados> {
+    return this.http.get<PaginaTraslados>(`${this.ruta}/recepciones`, {
+      params: { pagina, tamanio },
+    });
+  }
+
+  /** Mueve las existencias del origen al destino. */
+  recibir(id: number): Observable<Traslado> {
+    return this.http.patch<Traslado>(`${this.ruta}/${id}/recepcion`, null);
   }
 
   rechazar(id: number, motivo: string): Observable<Traslado> {
