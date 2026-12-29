@@ -3,8 +3,19 @@ import { Component, DestroyRef, computed, inject, signal, viewChild } from '@ang
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Subject, catchError, finalize, map, of, startWith, switchMap } from 'rxjs';
+import {
+  Subject,
+  catchError,
+  filter,
+  finalize,
+  fromEvent,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
 
+import { CajaService, DatosTurno } from '../../../servicios/caja.service';
 import { leerError } from '../../../servicios/error-api';
 import {
   ProductoParaVenta,
@@ -23,6 +34,8 @@ type Busqueda =
   | { estado: 'lista'; productos: ProductoParaVenta[] }
   | { estado: 'error'; mensaje: string };
 
+type EstadoConsultaTurno = 'cargando' | 'abierto' | 'cerrado' | 'error';
+
 @Component({
   selector: 'app-nueva-venta',
   imports: [Aviso, Campo, Confirmacion, DecimalPipe, ReactiveFormsModule],
@@ -31,6 +44,7 @@ type Busqueda =
 })
 export class NuevaVenta {
   private readonly ventas = inject(VentasService);
+  private readonly caja = inject(CajaService);
   private readonly destruir = inject(DestroyRef);
   private readonly consultas = new Subject<string>();
   private readonly confirmacionTarjeta = viewChild.required(Confirmacion);
@@ -45,6 +59,10 @@ export class NuevaVenta {
   protected readonly errorCarrito = signal('');
   protected readonly confirmando = signal(false);
   protected readonly registrada = signal<VentaRegistrada | null>(null);
+  protected readonly estadoTurno = signal<EstadoConsultaTurno>('cargando');
+  protected readonly errorTurno = signal('');
+  private consultaTurnoEnCurso = false;
+  private turnoActual: DatosTurno | null = null;
   protected readonly requiereReceta = computed(() =>
     this.carrito().some(({ producto }) => producto.requiereReceta),
   );
@@ -56,10 +74,11 @@ export class NuevaVenta {
     this.clienteAfiliado() ? Math.round(this.subtotalEnCentavos() * 0.1) : 0,
   );
   protected readonly descuento = computed(() => this.descuentoEnCentavos() / 100);
-  protected readonly total = computed(() => (this.subtotalEnCentavos() - this.descuentoEnCentavos()) / 100);
+  protected readonly total = computed(
+    () => (this.subtotalEnCentavos() - this.descuentoEnCentavos()) / 100,
+  );
   protected readonly busqueda = toSignal(
     this.consultas.pipe(
-      startWith(''),
       switchMap((texto) =>
         this.ventas.buscarProductos(texto).pipe(
           map((productos): Busqueda => ({ estado: 'lista', productos })),
@@ -70,11 +89,45 @@ export class NuevaVenta {
         ),
       ),
     ),
-    { requireSync: true },
+    { initialValue: { estado: 'cargando' } as Busqueda },
   );
+
+  constructor() {
+    this.actualizarTurno();
+    fromEvent(document, 'visibilitychange')
+      .pipe(
+        filter(() => document.visibilityState === 'visible'),
+        takeUntilDestroyed(this.destruir),
+      )
+      .subscribe(() => this.actualizarTurno());
+    fromEvent(window, 'focus')
+      .pipe(takeUntilDestroyed(this.destruir))
+      .subscribe(() => this.actualizarTurno());
+  }
+
+  protected actualizarTurno(): void {
+    if (this.consultaTurnoEnCurso || this.confirmando()) return;
+    this.consultaTurnoEnCurso = true;
+    this.estadoTurno.set('cargando');
+    this.errorTurno.set('');
+    this.caja
+      .consultarTurno()
+      .pipe(
+        takeUntilDestroyed(this.destruir),
+        finalize(() => (this.consultaTurnoEnCurso = false)),
+      )
+      .subscribe({
+        next: (turno) => this.aplicarEstadoTurno(turno),
+        error: (falla: unknown) => {
+          this.estadoTurno.set('error');
+          this.errorTurno.set(leerError(falla).mensaje);
+        },
+      });
+  }
 
   protected buscar(evento: Event): void {
     evento.preventDefault();
+    if (this.estadoTurno() !== 'abierto') return;
     this.consultas.next(this.texto.value.trim());
   }
 
@@ -109,7 +162,7 @@ export class NuevaVenta {
   }
 
   protected confirmar(): void {
-    if (this.confirmando() || !this.carrito().length) {
+    if (this.estadoTurno() !== 'abierto' || this.confirmando() || !this.carrito().length) {
       return;
     }
     const recetaRequerida = this.requiereReceta();
@@ -168,7 +221,8 @@ export class NuevaVenta {
     this.registrada.set(null);
     this.errorCarrito.set('');
     this.confirmando.set(true);
-    this.ventas.confirmar(solicitud)
+    this.ventas
+      .confirmar(solicitud)
       .pipe(
         takeUntilDestroyed(this.destruir),
         finalize(() => this.confirmando.set(false)),
@@ -191,6 +245,18 @@ export class NuevaVenta {
             this.confirmacionTarjeta().abrir();
             return;
           }
+          if (error.codigo === 'TURNO_CERRADO') {
+            this.aplicarEstadoTurno({
+              fecha: this.turnoActual?.fecha ?? '',
+              estado: 'CERRADO',
+              totalVendido: null,
+              efectivoDeclarado: null,
+              diferencia: null,
+              resultado: null,
+            });
+            this.errorCarrito.set('El turno está cerrado. No puedes registrar más ventas hoy.');
+            return;
+          }
           if (falla instanceof HttpErrorResponse && falla.status === 0) {
             this.errorCarrito.set(
               'Se perdió la conexión. Verifica si la venta se registró antes de volver a confirmar.',
@@ -203,6 +269,21 @@ export class NuevaVenta {
           }
         },
       });
+  }
+
+  private aplicarEstadoTurno(turno: DatosTurno): void {
+    this.turnoActual = turno;
+    this.estadoTurno.set(turno.estado === 'CERRADO' ? 'cerrado' : 'abierto');
+    if (turno.estado === 'CERRADO') {
+      this.carrito.set([]);
+      this.clienteAfiliado.set(false);
+      this.numeroTarjeta.setValue('');
+      this.numeroColegiado.setValue('');
+      this.nombrePaciente.setValue('');
+      this.errorCarrito.set('');
+      return;
+    }
+    this.consultas.next(this.texto.value.trim());
   }
 
   private guardarCantidad(producto: ProductoParaVenta, cantidad: number, previa = 0): void {

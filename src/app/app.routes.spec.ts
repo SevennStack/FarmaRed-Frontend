@@ -145,6 +145,14 @@ describe('Rutas y sesión', () => {
 
     const pantalla = await RouterTestingHarness.create('/nueva-venta');
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${environment.apiUrl}/caja/turno`).flush({
+      fecha: '2026-12-28',
+      estado: 'ABIERTO',
+      totalVendido: null,
+      efectivoDeclarado: null,
+      diferencia: null,
+      resultado: null,
+    });
     const consulta = http.expectOne(({ url }) => url === `${environment.apiUrl}/ventas/productos`);
 
     expect(direccion()).toBe('/nueva-venta');
@@ -153,6 +161,40 @@ describe('Rutas y sesión', () => {
     consulta.flush([]);
     http.verify();
   });
+
+  it('abre el cierre de turno al cajero', async () => {
+    conSesion('CAJERO');
+    const pantalla = await RouterTestingHarness.create('/cierre-turno');
+    const consulta = TestBed.inject(HttpTestingController).expectOne(
+      `${environment.apiUrl}/caja/turno`,
+    );
+    expect(direccion()).toBe('/cierre-turno');
+    expect(pantalla.routeNativeElement?.querySelector('app-cierre-turno')).not.toBeNull();
+    consulta.flush({
+      fecha: '2026-12-28',
+      estado: 'ABIERTO',
+      totalVendido: null,
+      efectivoDeclarado: null,
+      diferencia: null,
+      resultado: null,
+    });
+  });
+
+  it('redirige al inicio de sesión si no hay sesión al abrir el cierre', async () => {
+    await RouterTestingHarness.create('/cierre-turno');
+    expect(direccion()).toBe('/inicio-sesion');
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  it.each<Rol>(['GERENTE', 'ADMINISTRADOR_GENERAL', 'BODEGUERO'])(
+    'rechaza la ruta de cierre de turno al rol %s',
+    async (rol) => {
+      conSesion(rol);
+      await RouterTestingHarness.create('/cierre-turno');
+      expect(direccion()).toBe('/sin-permiso');
+      TestBed.inject(HttpTestingController).verify();
+    },
+  );
 
   it('protege la ruta de nueva venta frente a otros roles', async () => {
     conSesion('GERENTE');

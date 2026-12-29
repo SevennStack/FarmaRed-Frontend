@@ -35,6 +35,18 @@ describe('NuevaVenta', () => {
     pantalla.detectChanges();
   }
 
+  function responderTurnoAbierto(): void {
+    http.expectOne(`${environment.apiUrl}/caja/turno`).flush({
+      fecha: '2026-12-28',
+      estado: 'ABIERTO',
+      totalVendido: null,
+      efectivoDeclarado: null,
+      diferencia: null,
+      resultado: null,
+    });
+    pantalla.detectChanges();
+  }
+
   async function agregar(cantidad: string): Promise<void> {
     escribir(pantalla, 'agregar-15', cantidad);
     await pulsar(pantalla, 'Agregar');
@@ -69,6 +81,7 @@ describe('NuevaVenta', () => {
     pantalla = TestBed.createComponent(NuevaVenta);
     pagina = pantalla.nativeElement;
     pantalla.detectChanges();
+    responderTurnoAbierto();
     responderBusqueda('', [PRODUCTO]);
   });
 
@@ -141,10 +154,18 @@ describe('NuevaVenta', () => {
       lineas: [{ productoId: 15, cantidad: 3 }],
       clienteAfiliado: false,
     });
-    venta.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 60, descuento: 0, total: 60 });
+    venta.flush({
+      id: 41,
+      fechaHora: '2026-12-26T09:00:00',
+      subtotal: 60,
+      descuento: 0,
+      total: 60,
+    });
     responderBusqueda('', [{ ...PRODUCTO, requiereReceta: false, existencia: 2 }]);
 
-    expect(pagina.textContent).toContain('Venta #41 registrada. Subtotal Q60.00. Descuento Q0.00. Total Q60.00.');
+    expect(pagina.textContent).toContain(
+      'Venta #41 registrada. Subtotal Q60.00. Descuento Q0.00. Total Q60.00.',
+    );
     expect(pagina.textContent).toContain('El carrito está vacío');
     expect(pagina.querySelector('table tbody tr')?.textContent).toContain('2');
   });
@@ -188,10 +209,18 @@ describe('NuevaVenta', () => {
       numeroTarjeta: 'TARJETA-01',
       registrarTarjetaNueva: true,
     });
-    venta.flush({ id: 42, fechaHora: '2026-12-26T09:00:00', subtotal: 60, descuento: 6, total: 54 });
+    venta.flush({
+      id: 42,
+      fechaHora: '2026-12-26T09:00:00',
+      subtotal: 60,
+      descuento: 6,
+      total: 54,
+    });
     responderBusqueda('', []);
 
-    expect(pagina.textContent).toContain('Venta #42 registrada. Subtotal Q60.00. Descuento Q6.00. Total Q54.00.');
+    expect(pagina.textContent).toContain(
+      'Venta #42 registrada. Subtotal Q60.00. Descuento Q6.00. Total Q54.00.',
+    );
   });
 
   it('si se rechaza registrar una tarjeta desconocida, conserva el carrito y no reintenta la venta', async () => {
@@ -224,7 +253,9 @@ describe('NuevaVenta', () => {
 
     await pulsar(pantalla, 'Confirmar venta en efectivo');
 
-    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain('Escribe el número de tarjeta.');
+    expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
+      'Escribe el número de tarjeta.',
+    );
     http.expectNone({ method: 'POST', url: `${environment.apiUrl}/ventas` });
     expect(pagina.querySelector('#editar-15')).toHaveProperty('value', '3');
   });
@@ -253,16 +284,14 @@ describe('NuevaVenta', () => {
     await prepararVentaSinReceta();
 
     await pulsar(pantalla, 'Confirmar venta en efectivo');
-    http
-      .expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` })
-      .flush(
-        {
-          codigo: 'LOTES_VENCIDOS',
-          mensaje: 'Solo hay lotes vencidos para Amoxicilina.',
-          campos: {},
-        },
-        { status: 409, statusText: 'Conflict' },
-      );
+    http.expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` }).flush(
+      {
+        codigo: 'LOTES_VENCIDOS',
+        mensaje: 'Solo hay lotes vencidos para Amoxicilina.',
+        campos: {},
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
     responderBusqueda('', []);
 
     expect(pagina.querySelector('[role="alert"]')?.textContent).toContain(
@@ -293,10 +322,18 @@ describe('NuevaVenta', () => {
       numeroColegiado: '12345',
       nombrePaciente: 'Ana López',
     });
-    solicitud.flush({ id: 41, fechaHora: '2026-12-26T09:00:00', subtotal: 20, descuento: 0, total: 20 });
+    solicitud.flush({
+      id: 41,
+      fechaHora: '2026-12-26T09:00:00',
+      subtotal: 20,
+      descuento: 0,
+      total: 20,
+    });
     responderBusqueda('', []);
 
-    expect(pagina.textContent).toContain('Venta #41 registrada. Subtotal Q20.00. Descuento Q0.00. Total Q20.00.');
+    expect(pagina.textContent).toContain(
+      'Venta #41 registrada. Subtotal Q20.00. Descuento Q0.00. Total Q20.00.',
+    );
     expect(pagina.textContent).toContain('El carrito está vacío');
   });
 
@@ -317,5 +354,42 @@ describe('NuevaVenta', () => {
 
   it('bloquea la confirmación con el carrito vacío', async () => {
     expect(botonConfirmar().disabled).toBe(true);
+  });
+
+  it('si el estado se actualiza a cerrado impide preparar el carrito y enlaza al cierre', async () => {
+    // Se vuelve a consultar para reflejar el cierre hecho en otra pestaña.
+    await pulsar(pantalla, 'Actualizar estado');
+    http.expectOne(`${environment.apiUrl}/caja/turno`).flush({
+      fecha: '2026-12-28',
+      estado: 'CERRADO',
+      totalVendido: 100,
+      efectivoDeclarado: 100,
+      diferencia: 0,
+      resultado: 'CUADRADA',
+    });
+    pantalla.detectChanges();
+
+    expect(pagina.textContent).toContain('El turno está cerrado');
+    expect(pagina.querySelector('a[href="/cierre-turno"]')).not.toBeNull();
+    expect(pagina.querySelector('#buscar-producto')).toBeNull();
+    expect(pagina.querySelector('table')).toBeNull();
+    http.expectNone(`${environment.apiUrl}/ventas/productos`);
+  });
+
+  it('al recibir TURNO_CERRADO al confirmar bloquea la venta y no repite el POST', async () => {
+    await prepararVentaSinReceta();
+    await pulsar(pantalla, 'Confirmar venta en efectivo');
+    http
+      .expectOne({ method: 'POST', url: `${environment.apiUrl}/ventas` })
+      .flush(
+        { codigo: 'TURNO_CERRADO', mensaje: 'El turno está cerrado.', campos: {} },
+        { status: 409, statusText: 'Conflict' },
+      );
+    pantalla.detectChanges();
+
+    expect(pagina.textContent).toContain('El turno está cerrado');
+    expect(pagina.querySelector('a[href="/cierre-turno"]')).not.toBeNull();
+    expect(pagina.querySelector('#editar-15')).toBeNull();
+    http.expectNone({ method: 'POST', url: `${environment.apiUrl}/ventas` });
   });
 });

@@ -21,7 +21,9 @@
   border: 1px solid var(--borde);
   border-left: 0.3rem solid var(--petroleo);
   border-radius: var(--redondeo-panel);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .datos-afiliacion.afiliacion-activa {
@@ -96,4 +98,27 @@
 .subtotal {
   margin-top: 1rem;
   text-align: right;
+}
+
+.estado-venta-abierto,
+.acciones-turno {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.turno-cerrado {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.turno-cerrado h2 {
+  margin: 0;
+}
+
+.acciones-turno {
+  margin: 0;
 }
