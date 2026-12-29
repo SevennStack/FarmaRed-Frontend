@@ -33,8 +33,8 @@ export const routes: Routes = [
         title: 'Sin permiso - FarmaRed',
         component: SinPermiso,
       },
-          {
-            // Pantallas de cada rol. Los roles se definen en OPCIONES
+      {
+        // Pantallas de cada rol. Los roles se definen en OPCIONES
         path: '',
         canActivateChild: [conRolPermitido],
         children: [
@@ -43,6 +43,12 @@ export const routes: Routes = [
             title: 'Nueva venta - FarmaRed',
             loadComponent: () =>
               import('./componentes/ventas/nueva-venta/nueva-venta').then((m) => m.NuevaVenta),
+          },
+          {
+            path: 'cierre-turno',
+            title: 'Cierre de turno - FarmaRed',
+            loadComponent: () =>
+              import('./componentes/caja-reportes/cierre-turno').then((m) => m.CierreTurno),
           },
           {
             path: 'ventas',
