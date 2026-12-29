@@ -259,6 +259,35 @@ describe('Rutas y sesión', () => {
     expect(direccion()).toBe('/inicio-sesion');
   });
 
+  // HU-25
+  it('lleva al bodeguero de enviar traslados a recibirlos', async () => {
+    // Dado un bodeguero que está enviando traslados
+    conSesion('BODEGUERO');
+    const pantalla = await RouterTestingHarness.create('/traslados');
+
+    // Cuando pulsa el enlace para recibirlos
+    pantalla
+      .routeNativeElement!.querySelector<HTMLAnchorElement>('a[href="/traslados/recepciones"]')!
+      .click();
+    await pantalla.fixture.whenStable();
+
+    // Entonces llega a la recepción y puede volver
+    expect(direccion()).toBe('/traslados/recepciones');
+    const recepcion = pantalla.routeNativeElement?.querySelector('app-recepcion-traslados');
+    expect(recepcion?.querySelector('.titulo a[href="/traslados"]')).not.toBeNull();
+  });
+
+  it.each<Rol>(['GERENTE', 'CAJERO', 'ADMINISTRADOR_GENERAL'])(
+    'no deja entrar a la recepción de traslados al %s',
+    async (rol) => {
+      conSesion(rol);
+
+      await RouterTestingHarness.create('/traslados/recepciones');
+
+      expect(direccion()).toBe('/sin-permiso');
+    },
+  );
+
   // HU-14 y HU-15
   it('abre las alertas de vencimiento y de productos al gerente', async () => {
     // Dado un gerente con sesión

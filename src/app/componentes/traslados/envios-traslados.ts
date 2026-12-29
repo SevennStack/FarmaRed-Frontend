@@ -1,5 +1,6 @@
 import { TitleCasePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { leerError } from '../../servicios/error-api';
 import { Traslado, TrasladosService } from '../../servicios/traslados.service';
@@ -7,7 +8,7 @@ import { Aviso } from '../comunes/aviso';
 
 @Component({
   selector: 'app-envios-traslados',
-  imports: [Aviso, TitleCasePipe],
+  imports: [Aviso, RouterLink, TitleCasePipe],
   templateUrl: './envios-traslados.html',
 })
 export class EnviosTraslados {

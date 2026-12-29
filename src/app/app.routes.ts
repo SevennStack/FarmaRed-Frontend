@@ -145,6 +145,20 @@ export const routes: Routes = [
             redirectTo: '/sin-permiso',
           },
           {
+            path: 'traslados/recepciones',
+            title: 'Recibir traslados - FarmaRed',
+            canMatch: [soloBodeguero],
+            loadComponent: () =>
+              import('./componentes/traslados/recepcion-traslados').then(
+                (m) => m.RecepcionTraslados,
+              ),
+          },
+          {
+            // Los demas roles no pasan por la ruta anterior
+            path: 'traslados/recepciones',
+            redirectTo: '/sin-permiso',
+          },
+          {
             path: 'usuarios',
             title: 'Usuarios - FarmaRed',
             loadComponent: () =>

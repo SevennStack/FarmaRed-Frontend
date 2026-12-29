@@ -1,0 +1,73 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Recibir traslados</h1>
+    <a class="boton boton-claro" routerLink="/traslados">Enviar traslados</a>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (traslados().length) {
+    <div class="panel">
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="numero">Cantidad</th>
+              <th scope="col">Origen</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (traslado of traslados(); track traslado.id) {
+              <tr>
+                <th scope="row">{{ traslado.producto }}</th>
+                <td class="numero">{{ traslado.cantidad }}</td>
+                <td>{{ traslado.origen }}</td>
+                <td>{{ traslado.estado | titlecase }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="boton"
+                    [disabled]="recibiendo() !== null"
+                    (click)="elegido.set(traslado); confirmacion.abrir()"
+                  >
+                    {{ recibiendo() === traslado.id ? 'Recibiendo...' : 'Recibir' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPaginas() > 1) {
+        <app-paginacion
+          [pagina]="paginaActual()"
+          [totalPaginas]="totalPaginas()"
+          [totalElementos]="total() ?? 0"
+          [tamanio]="tamanioPagina"
+          (cambiar)="cargar($event)"
+        />
+      }
+    </div>
+  } @else if (total() === 0) {
+    <div class="panel">
+      <p role="status" class="vacio">No hay traslados por recibir.</p>
+    </div>
+  } @else if (total() === null && !error()) {
+    <p role="status">Consultando traslados enviados...</p>
+  }
+  <app-confirmacion
+    #confirmacion
+    [titulo]="elegido() ? '¿Recibir ' + unidades(elegido()!) + '?' : ''"
+    accion="Confirmar recepción"
+    (confirmado)="recibir(elegido()!)"
+  >
+    Saldrán del inventario de {{ elegido()?.origen }} y entrarán al de tu sucursal. No se puede
+    deshacer.
+  </app-confirmacion>
+</div>
