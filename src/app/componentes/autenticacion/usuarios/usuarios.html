@@ -1,0 +1,93 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Usuarios</h1>
+    <a class="boton boton-claro" routerLink="/usuarios/nuevo">Registrar usuario</a>
+  </div>
+  @if (aviso()) {
+    <app-aviso>{{ aviso() }}</app-aviso>
+  }
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (elegido(); as elegido) {
+    <div class="con-detalle">
+      <div class="panel tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="extra secundaria">Usuario</th>
+              <th scope="col" class="extra">Rol</th>
+              <th scope="col" class="extra">Sucursal</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (usuario of usuarios(); track usuario.id) {
+              <tr class="elegible" [class.elegida]="usuario === elegido" (click)="elegir(usuario)">
+                <th scope="row">
+                  <button type="button" class="nombre" [attr.aria-current]="usuario === elegido">
+                    {{ usuario.nombreCompleto }}
+                  </button>
+                  <span class="detalle compacta">{{ nombresDeRol[usuario.rol] }}</span>
+                </th>
+                <td class="extra secundaria">{{ usuario.nombreUsuario }}</td>
+                <td class="extra">{{ nombresDeRol[usuario.rol] }}</td>
+                <td class="extra">{{ usuario.sucursal ?? 'Ninguna' }}</td>
+                <td>
+                  <span class="estado" [class.estado-inactivo]="!usuario.activo">{{
+                    usuario.activo ? 'Activo' : 'Inactivo'
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-detalle>
+        <app-vitrina>
+          <app-ilustracion
+            dibujo="persona"
+            [tono]="elegido.activo ? tonosDeRol[elegido.rol] : 'gris'"
+            [escala]="1.6"
+          />
+          <div>
+            <h2>{{ elegido.nombreCompleto }}</h2>
+            <p>{{ elegido.nombreUsuario }}</p>
+          </div>
+          <dl class="ficha">
+            <div>
+              <dt>Rol</dt>
+              <dd>{{ nombresDeRol[elegido.rol] }}</dd>
+            </div>
+            <div>
+              <dt>Sucursal</dt>
+              <dd>{{ elegido.sucursal ?? 'Ninguna' }}</dd>
+            </div>
+            <div>
+              <dt>Estado</dt>
+              <dd>{{ elegido.activo ? 'Activo' : 'Inactivo' }}</dd>
+            </div>
+          </dl>
+          <app-permisos [rol]="elegido.rol" />
+          <a class="boton boton-claro" [routerLink]="['/usuarios', elegido.id, 'modificar']">
+            Modificar
+          </a>
+          @if (elegido.activo) {
+            <button type="button" class="boton boton-linea" (click)="confirmacion.abrir()">
+              Desactivar
+            </button>
+          }
+        </app-vitrina>
+      </app-detalle>
+    </div>
+  }
+  <app-confirmacion
+    #confirmacion
+    [titulo]="'¿Desactivar a ' + elegido()?.nombreCompleto + '?'"
+    accion="Desactivar"
+    (confirmado)="desactivar(elegido()!.id)"
+  >
+    Perderá el acceso de inmediato. Sus operaciones anteriores se conservan.
+  </app-confirmacion>
+</div>

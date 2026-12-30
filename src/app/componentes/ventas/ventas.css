@@ -1,0 +1,110 @@
+.filtros-ventas {
+  grid-template-columns: minmax(10rem, 1.1fr) minmax(12rem, 1fr) minmax(10rem, 1fr) auto;
+  align-items: end;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.acciones-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.boton-consultar {
+  min-width: 7.5rem;
+}
+
+.resumen-venta {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.resumen-venta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.resumen-venta dt {
+  color: var(--gris);
+}
+
+.resumen-venta dd {
+  font-weight: 700;
+  text-align: right;
+}
+
+.advertencia {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  color: var(--petroleo-oscuro);
+  background: var(--menta-claro);
+  border-left: 0.3rem solid var(--verde);
+}
+
+.contador {
+  margin-top: 0.35rem;
+  color: var(--gris);
+  font-size: 0.875rem;
+  text-align: right;
+}
+
+.acciones-dialogo {
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+}
+
+dialog {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.5rem;
+  color: inherit;
+  border: 0;
+  border-top: 0.5rem solid var(--coral);
+  border-radius: var(--redondeo-panel);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+  overflow-y: auto;
+}
+
+dialog::backdrop {
+  background: rgb(8 71 69 / 60%);
+}
+
+dialog h2 {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 62rem) {
+  .filtros-ventas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .filtros-ventas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acciones-filtros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acciones-filtros > button {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .acciones-dialogo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acciones-dialogo > button {
+    width: 100%;
+  }
+}

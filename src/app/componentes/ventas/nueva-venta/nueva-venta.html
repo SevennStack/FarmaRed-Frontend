@@ -1,0 +1,279 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Nueva venta</h1>
+  </div>
+  @if (estadoTurno() === 'cargando') {
+    <section class="panel"><p role="status">Consultando el estado del turno…</p></section>
+  } @else if (estadoTurno() === 'error') {
+    <section class="panel">
+      <app-aviso tipo="error">{{ errorTurno() }}</app-aviso>
+      <button class="boton" type="button" (click)="actualizarTurno()">Reintentar consulta</button>
+    </section>
+  } @else if (estadoTurno() === 'cerrado') {
+    <section class="panel turno-cerrado" aria-labelledby="titulo-turno-cerrado">
+      <h2 id="titulo-turno-cerrado">Turno cerrado</h2>
+      <app-aviso tipo="error"
+        >El turno está cerrado. No puedes registrar más ventas durante el día.</app-aviso
+      >
+      <div class="acciones-turno">
+        <a class="boton" href="/cierre-turno">Consultar cierre de turno</a>
+        <button class="boton boton-secundario" type="button" (click)="actualizarTurno()">
+          Actualizar estado
+        </button>
+      </div>
+    </section>
+  } @else {
+    <div class="estado-venta-abierto">
+      <span class="estado">Turno abierto</span>
+      <button class="enlace" type="button" (click)="actualizarTurno()">Actualizar estado</button>
+    </div>
+    @if (registrada(); as venta) {
+      <app-aviso
+        >Venta #{{ venta.id }} registrada. Subtotal Q{{ venta.subtotal | number: '1.2-2' }}.
+        Descuento Q{{ venta.descuento | number: '1.2-2' }}. Total Q{{
+          venta.total | number: '1.2-2'
+        }}.</app-aviso
+      >
+    }
+    <section class="panel" aria-labelledby="titulo-productos">
+      <h2 id="titulo-productos">Productos disponibles</h2>
+      <form class="buscador" role="search" (submit)="buscar($event)">
+        <app-campo para="buscar-producto" etiqueta="Código o nombre">
+          <input id="buscar-producto" type="search" [formControl]="texto" autocomplete="off" />
+        </app-campo>
+        <button class="boton" type="submit">Buscar</button>
+      </form>
+      @let resultado = busqueda();
+      @switch (resultado.estado) {
+        @case ('cargando') {
+          <p role="status">Buscando productos…</p>
+        }
+        @case ('error') {
+          <app-aviso tipo="error">{{ resultado.mensaje }}</app-aviso>
+        }
+        @case ('lista') {
+          @if (resultado.productos.length) {
+            <div class="tabla">
+              <table aria-labelledby="titulo-productos">
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="numero">Precio</th>
+                    <th scope="col" class="numero">Disponibles</th>
+                    <th scope="col">Receta</th>
+                    <th scope="col">Cantidad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (producto of resultado.productos; track producto.id) {
+                    <tr>
+                      <th scope="row">
+                        {{ producto.nombre }}
+                        <span class="detalle"
+                          >{{ producto.codigo }} · {{ producto.presentacion }}</span
+                        >
+                      </th>
+                      <td class="numero">Q{{ producto.precio | number: '1.2-2' }}</td>
+                      <td class="numero">{{ producto.existencia }}</td>
+                      <td>{{ producto.requiereReceta ? 'Requiere receta' : 'Sin receta' }}</td>
+                      <td>
+                        <form
+                          class="cantidad"
+                          (submit)="agregar($event, producto, cantidad.valueAsNumber)"
+                          novalidate
+                        >
+                          <input
+                            #cantidad
+                            [id]="'agregar-' + producto.id"
+                            [attr.aria-label]="'Cantidad para agregar de ' + producto.nombre"
+                            type="number"
+                            min="1"
+                            step="1"
+                            value="1"
+                            [disabled]="confirmando()"
+                          />
+                          <button class="boton" type="submit" [disabled]="confirmando()">
+                            Agregar
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="vacio" role="status">
+              No hay productos disponibles que coincidan con la búsqueda.
+            </p>
+          }
+        }
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-carrito">
+      <h2 id="titulo-carrito">Carrito</h2>
+      @if (errorCarrito()) {
+        <app-aviso tipo="error">{{ errorCarrito() }}</app-aviso>
+      }
+      @if (carrito().length) {
+        <div class="tabla">
+          <table aria-labelledby="titulo-carrito">
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Precio</th>
+                <th scope="col">Cantidad</th>
+                <th scope="col" class="numero">Importe</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linea of carrito(); track linea.producto.id) {
+                <tr>
+                  <th scope="row">{{ linea.producto.nombre }}</th>
+                  <td class="numero">Q{{ linea.producto.precio | number: '1.2-2' }}</td>
+                  <td>
+                    <form
+                      class="cantidad"
+                      (submit)="actualizar($event, linea, cantidad.valueAsNumber)"
+                      novalidate
+                    >
+                      <input
+                        #cantidad
+                        [id]="'editar-' + linea.producto.id"
+                        [attr.aria-label]="'Cantidad en carrito de ' + linea.producto.nombre"
+                        type="number"
+                        min="1"
+                        step="1"
+                        [value]="linea.cantidad"
+                        [disabled]="confirmando()"
+                      />
+                      <button
+                        class="boton boton-secundario"
+                        type="submit"
+                        [disabled]="confirmando()"
+                      >
+                        Actualizar
+                      </button>
+                    </form>
+                  </td>
+                  <td class="numero">Q{{ importeEnCentavos(linea) / 100 | number: '1.2-2' }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="boton boton-secundario"
+                      [attr.aria-label]="'Quitar ' + linea.producto.nombre"
+                      [disabled]="confirmando()"
+                      (click)="quitar(linea.producto.id)"
+                    >
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="resumen-venta" aria-live="polite">
+          <p class="subtotal">Subtotal: Q{{ subtotal() | number: '1.2-2' }}</p>
+          <p class="descuento">Descuento por afiliación: Q{{ descuento() | number: '1.2-2' }}</p>
+          <p class="total">
+            <strong>Total: Q{{ total() | number: '1.2-2' }}</strong>
+          </p>
+        </div>
+        <section
+          class="datos-afiliacion"
+          [class.afiliacion-activa]="clienteAfiliado()"
+          aria-labelledby="titulo-afiliacion"
+        >
+          <div class="encabezado-afiliacion">
+            <div>
+              <h3 id="titulo-afiliacion">Afiliación del cliente</h3>
+              <p id="ayuda-afiliacion" class="ayuda-afiliacion">
+                Activa esta opción si el cliente presenta una tarjeta; se aplicará un descuento del
+                10 %.
+              </p>
+            </div>
+            <label class="opcion-afiliacion" for="cliente-afiliado">
+              <input
+                id="cliente-afiliado"
+                type="checkbox"
+                aria-describedby="ayuda-afiliacion"
+                [checked]="clienteAfiliado()"
+                [disabled]="confirmando()"
+                (change)="cambiarAfiliacion($event)"
+              />
+              <span>Cliente afiliado</span>
+            </label>
+          </div>
+          @if (clienteAfiliado()) {
+            <div class="campo-tarjeta">
+              <app-campo para="numero-tarjeta" etiqueta="Número de tarjeta de afiliación">
+                <input
+                  id="numero-tarjeta"
+                  type="text"
+                  maxlength="30"
+                  autocomplete="off"
+                  aria-describedby="ayuda-tarjeta"
+                  required
+                  [formControl]="numeroTarjeta"
+                />
+              </app-campo>
+              <p id="ayuda-tarjeta" class="ayuda-afiliacion">
+                El número quedará asociado a esta venta.
+              </p>
+            </div>
+          }
+        </section>
+      } @else {
+        <p class="vacio">El carrito está vacío.</p>
+      }
+      @if (requiereReceta()) {
+        <div class="datos-receta" aria-labelledby="titulo-receta">
+          <h3 id="titulo-receta">Datos de la receta</h3>
+          <app-campo para="numero-colegiado" etiqueta="Número de colegiado">
+            <input
+              id="numero-colegiado"
+              type="text"
+              maxlength="20"
+              autocomplete="off"
+              required
+              [formControl]="numeroColegiado"
+            />
+          </app-campo>
+          <app-campo para="nombre-paciente" etiqueta="Nombre del paciente">
+            <input
+              id="nombre-paciente"
+              type="text"
+              maxlength="120"
+              autocomplete="name"
+              required
+              [formControl]="nombrePaciente"
+            />
+          </app-campo>
+        </div>
+      }
+      <div class="acciones">
+        <button
+          class="boton"
+          type="button"
+          [disabled]="!carrito().length || confirmando()"
+          (click)="confirmar()"
+        >
+          {{ confirmando() ? 'Registrando venta…' : 'Confirmar venta en efectivo' }}
+        </button>
+      </div>
+    </section>
+    <app-confirmacion
+      #confirmacionTarjeta
+      titulo="Tarjeta no registrada"
+      accion="Registrar y continuar"
+      (confirmado)="registrarTarjetaYContinuar()"
+      (cancelado)="cancelarRegistroTarjeta()"
+    >
+      La tarjeta indicada no está registrada. ¿Deseas registrarla como tarjeta activa de afiliado y
+      continuar con esta venta? Si cancelas, no se registrará la tarjeta ni la venta.
+    </app-confirmacion>
+  }
+</div>

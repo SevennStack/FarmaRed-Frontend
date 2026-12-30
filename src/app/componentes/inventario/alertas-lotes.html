@@ -1,0 +1,50 @@
+<section class="panel">
+  <h2>Alertas de vencimiento</h2>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (alertas(); as alertas) {
+    @if (alertas.length) {
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="extra">Lote</th>
+              <th scope="col" class="numero">Cantidad</th>
+              <th scope="col" class="extra">Vencimiento</th>
+              <th scope="col">Días<span class="extra"> restantes</span></th>
+              <th scope="col" class="extra">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alerta of alertas; track alerta.id) {
+              <tr>
+                <th scope="row">
+                  {{ alerta.producto }}
+                  <span class="detalle compacta">Lote {{ alerta.numero }}</span>
+                </th>
+                <td class="codigo extra">{{ alerta.numero }}</td>
+                <td class="numero">{{ alerta.cantidad }}</td>
+                <td class="codigo extra">{{ alerta.fechaVencimiento }}</td>
+                <td>
+                  {{ plazoDe(alerta) }}
+                  <span class="detalle compacta">{{ estadoDe(alerta) }}</span>
+                </td>
+                <td class="extra">
+                  <span class="estado" [class.estado-peligro]="alerta.estado === 'VENCIDO'">{{
+                    estadoDe(alerta)
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p role="status" class="vacio">
+        No hay lotes vencidos ni que venzan en los próximos 30 días.
+      </p>
+    }
+  }
+</section>

@@ -1,0 +1,57 @@
+<button type="button" class="saltar" (click)="contenido.focus()">Ir al contenido</button>
+
+<div class="fondo">
+  <div class="arriba"><img src="ilustraciones/estantes.svg" alt="" /></div>
+  <img class="abajo" src="ilustraciones/estantes.svg" alt="" />
+</div>
+
+<header>
+  <a routerLink="/" class="logo">
+    <img src="marca/farmared-horizontal-blanco.svg" alt="FarmaRed, ir al inicio" />
+  </a>
+  <button
+    type="button"
+    class="abrir"
+    aria-controls="menu"
+    [attr.aria-expanded]="menuAbierto()"
+    (click)="menuAbierto.set(!menuAbierto())"
+  >
+    Menú
+  </button>
+  <div id="menu" class="menu" [class.abierto]="menuAbierto()">
+    <nav aria-label="Menú principal">
+      <ul>
+        @for (opcion of opciones(); track opcion.ruta) {
+          <li>
+            <a
+              [routerLink]="opcion.ruta"
+              routerLinkActive="actual"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: opcion.ruta === '/' }"
+              (click)="menuAbierto.set(false)"
+              >{{ opcion.texto }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+    @if (sesion(); as usuario) {
+      <div class="usuario">
+        <p>
+          <strong>{{ usuario.nombreCompleto }}</strong>
+          <span>
+            {{ nombresDeRol[usuario.rol]
+            }}{{ usuario.sucursal ? ', sucursal ' + usuario.sucursal : '' }}
+          </span>
+        </p>
+        <button type="button" class="boton boton-linea" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    }
+  </div>
+</header>
+
+<main #contenido tabindex="-1">
+  <router-outlet />
+</main>

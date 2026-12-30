@@ -1,0 +1,72 @@
+.filtros-existencias {
+  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr) auto;
+  align-items: end;
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.boton-consultar {
+  min-width: 8rem;
+  justify-self: end;
+}
+
+.cantidad-disponible {
+  color: var(--petroleo);
+  font-weight: 700;
+}
+
+.cantidad-vencida {
+  color: var(--coral-texto);
+  font-weight: 700;
+}
+
+.boton-expandir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.boton-expandir::after {
+  content: '+';
+  font-size: 1.1em;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.boton-expandir[aria-expanded='true']::after {
+  content: '−';
+}
+
+.fila-detalle > td {
+  padding: 0.75rem 1rem;
+  background: var(--menta-claro);
+}
+
+.tabla-lotes {
+  padding: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: var(--redondeo);
+}
+
+.tabla-lotes table {
+  min-width: 43rem;
+}
+
+@media (max-width: 52rem) {
+  .filtros-existencias {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .filtros-existencias {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .boton-consultar {
+    width: 100%;
+    justify-self: stretch;
+  }
+}

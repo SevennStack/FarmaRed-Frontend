@@ -1,0 +1,78 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Productos más vendidos</h1>
+    <p class="descripcion">Ordena los productos por unidades vendidas en la cadena.</p>
+  </div>
+  <form class="filtros panel" (submit)="$event.preventDefault(); cargar()">
+    <div class="fechas">
+      <label for="fecha-desde">
+        Fecha inicial
+        <input
+          id="fecha-desde"
+          type="date"
+          required
+          [max]="fechaHasta() || null"
+          [value]="fechaDesde()"
+          (input)="actualizarFechaDesde($event)"
+        />
+      </label>
+      <label for="fecha-hasta">
+        Fecha final
+        <input
+          id="fecha-hasta"
+          type="date"
+          required
+          [min]="fechaDesde() || null"
+          [value]="fechaHasta()"
+          (input)="actualizarFechaHasta($event)"
+        />
+      </label>
+    </div>
+    <div class="acciones-filtros">
+      <button type="submit" class="boton" [disabled]="cargando()">Generar reporte</button>
+      <button type="button" class="boton boton-secundario" [disabled]="cargando()" (click)="restablecerFiltros()">
+        Restablecer
+      </button>
+    </div>
+  </form>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (cargando()) {
+    <p role="status">Cargando productos...</p>
+  } @else if (reporte(); as reporte) {
+    <section class="panel">
+      @if (reporte.contenido.length) {
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Unidades vendidas</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of reporte.contenido; track producto.productoId) {
+                <tr>
+                  <th scope="row">{{ producto.producto }}</th>
+                  <td class="numero">{{ producto.cantidadVendida }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (reporte.totalPaginas > 1) {
+          <app-paginacion
+            [pagina]="reporte.pagina"
+            [totalPaginas]="reporte.totalPaginas"
+            [totalElementos]="reporte.totalElementos"
+            [tamanio]="tamanioPagina"
+            (cambiar)="cargar($event)"
+          />
+        }
+      } @else {
+        <p role="status" class="vacio">No hay ventas para las fechas seleccionadas.</p>
+      }
+    </section>
+  }
+</div>

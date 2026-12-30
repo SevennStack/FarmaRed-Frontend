@@ -1,0 +1,39 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Registrar sucursal</h1>
+  </div>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <app-campo
+        para="nombre"
+        etiqueta="Nombre"
+        ayuda="No se repite entre sucursales."
+        [error]="errorDe(formulario.controls.nombre)"
+      >
+        <input id="nombre" formControlName="nombre" autocomplete="off" />
+      </app-campo>
+      <app-campo
+        para="direccion"
+        etiqueta="Dirección"
+        [error]="errorDe(formulario.controls.direccion)"
+      >
+        <input id="direccion" formControlName="direccion" autocomplete="off" />
+      </app-campo>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">Registrar sucursal</button>
+        <a class="boton boton-secundario" routerLink="/sucursales">Cancelar</a>
+      </div>
+    </form>
+    <app-vitrina>
+      <app-ilustracion dibujo="sucursal" [escala]="0.8" />
+      <p>Vista previa</p>
+      <div>
+        <h2>{{ vista().nombre || 'Nombre de la sucursal' }}</h2>
+        <p>{{ vista().direccion || 'Dirección' }}</p>
+      </div>
+    </app-vitrina>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+section {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 1rem;
+}
+
+.dibujos {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: stretch;
+  align-content: space-evenly;
+  align-items: end;
+  justify-content: space-evenly;
+  gap: 2rem;
+}
+
+.colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colores li {
+  display: grid;
+}
+
+.muestra {
+  height: 3.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--capsula);
+}

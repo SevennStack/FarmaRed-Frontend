@@ -1,0 +1,157 @@
+<div class="pagina cierre-pagina">
+  <div class="titulo"><h1>Cierre de turno</h1></div>
+
+  @if (cargando()) {
+    <section class="panel" aria-live="polite">
+      <p role="status">Consultando el estado del turno…</p>
+    </section>
+  } @else if (error() && !turno()) {
+    <section class="panel">
+      <app-aviso tipo="error">{{ error() }}</app-aviso>
+      <button class="boton" type="button" (click)="consultarTurno()">Reintentar consulta</button>
+    </section>
+  } @else if (turno(); as datos) {
+    @if (error()) {
+      <app-aviso tipo="error">{{ error() }}</app-aviso>
+    }
+    @if (mensaje()) {
+      <app-aviso>{{ mensaje() }}</app-aviso>
+    }
+    <section class="panel ficha-turno" aria-labelledby="titulo-turno">
+      <div class="encabezado-turno">
+        <div>
+          <h2 id="titulo-turno">
+            {{ datos.estado === 'ABIERTO' ? 'Declarar efectivo de caja' : 'Resultado del cierre' }}
+          </h2>
+          <p class="estado" [class.estado-cerrado]="datos.estado === 'CERRADO'">
+            <span aria-hidden="true">{{ datos.estado === 'ABIERTO' ? '●' : '✓' }}</span>
+            Turno {{ datos.estado === 'ABIERTO' ? 'abierto' : 'cerrado' }}
+          </p>
+        </div>
+        <dl class="datos-turno">
+          <div>
+            <dt>Cajero</dt>
+            <dd>{{ sesion()?.nombreCompleto ?? 'Cajero' }}</dd>
+          </div>
+          <div>
+            <dt>Sucursal</dt>
+            <dd>{{ sesion()?.sucursal ?? 'Sucursal asignada' }}</dd>
+          </div>
+          <div>
+            <dt>Fecha</dt>
+            <dd>{{ fechaVisible(datos.fecha) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      @if (datos.estado === 'ABIERTO') {
+        <form
+          class="formulario-cierre"
+          (submit)="$event.preventDefault(); abrirConfirmacion()"
+          novalidate
+        >
+          <app-campo
+            para="efectivo-declarado"
+            etiqueta="Efectivo declarado (Q)"
+            ayuda="Escribe el efectivo contado en caja, con hasta dos decimales."
+            [error]="
+              efectivo.touched && efectivo.invalid
+                ? 'Ingresa un monto entre Q0.00 y Q99,999,999.99, con máximo dos decimales.'
+                : ''
+            "
+          >
+            <input
+              id="efectivo-declarado"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0.00"
+              [formControl]="efectivo"
+            />
+          </app-campo>
+          <p class="advertencia">
+            Al cerrar el turno, no podrás registrar más ventas ni realizar otro cierre durante esta
+            fecha.
+          </p>
+          @if (resultadoIncierto()) {
+            <button class="boton boton-secundario" type="button" (click)="consultarTurno()">
+              Verificar estado del turno
+            </button>
+          }
+          <button class="boton" type="submit" [disabled]="!puedeCerrar()">
+            {{ enviando() ? 'Registrando cierre…' : 'Cerrar turno' }}
+          </button>
+        </form>
+      } @else {
+        <div class="resultado-cierre" [class]="tonoResultado(datos.resultado)" aria-live="polite">
+          <h3>
+            {{
+              datos.resultado === 'CUADRADA'
+                ? 'Caja cuadrada'
+                : datos.resultado === 'FALTANTE'
+                  ? 'Faltante'
+                  : 'Sobrante'
+            }}
+          </h3>
+          <dl class="importes">
+            <div>
+              <dt>Total vendido</dt>
+              <dd>Q{{ datos.totalVendido! | number: '1.2-2' }}</dd>
+            </div>
+            <div>
+              <dt>Efectivo declarado</dt>
+              <dd>Q{{ datos.efectivoDeclarado! | number: '1.2-2' }}</dd>
+            </div>
+            <div class="diferencia">
+              <dt>Diferencia</dt>
+              <dd>
+                {{ datos.diferencia! >= 0 ? '+' : '−' }}Q{{
+                  (datos.diferencia! < 0 ? -datos.diferencia! : datos.diferencia!) | number: '1.2-2'
+                }}
+              </dd>
+            </div>
+          </dl>
+          <p class="resumen-resultado">{{ textoResultado(datos) }}</p>
+          @if (!confirmadoEnEstaSesion()) {
+            <p class="origen-cierre">Este cierre ya estaba registrado.</p>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <dialog
+    #dialogo
+    aria-labelledby="titulo-confirmar-cierre"
+    (cancel)="evitarCierreDuranteEnvio($event)"
+  >
+    <h2 id="titulo-confirmar-cierre">Confirmar cierre de turno</h2>
+    <p>
+      Declararás <strong>Q{{ efectivoParaDialogo() | number: '1.2-2' }}</strong> como efectivo
+      contado.
+    </p>
+    <p>
+      Después de confirmar, no podrás registrar más ventas durante el día ni realizar otro cierre en
+      esta fecha.
+    </p>
+    <div class="acciones-dialogo">
+      <button
+        class="boton boton-secundario"
+        type="button"
+        [disabled]="enviando()"
+        (click)="cancelarConfirmacion()"
+      >
+        Cancelar
+      </button>
+      <button
+        #botonConfirmar
+        class="boton boton-peligro"
+        type="button"
+        [disabled]="enviando()"
+        (click)="confirmarCierre()"
+      >
+        {{ enviando() ? 'Registrando…' : 'Confirmar cierre' }}
+      </button>
+    </div>
+  </dialog>
+</div>

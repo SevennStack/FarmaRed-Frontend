@@ -1,0 +1,37 @@
+<section class="panel">
+  <h2>Productos bajo el mínimo</h2>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (alertas(); as alertas) {
+    @if (alertas.length) {
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="numero">Existencia</th>
+              <th scope="col" class="numero">Mínimo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alerta of alertas; track alerta.id) {
+              <tr>
+                <th scope="row">
+                  {{ alerta.nombre }}
+                  <span class="detalle">{{ alerta.codigo }} - {{ alerta.presentacion }}</span>
+                </th>
+                <td class="numero">{{ alerta.existencia }}</td>
+                <td class="numero">{{ alerta.existenciaMinima }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p role="status" class="vacio">
+        Ningún producto de tu sucursal está por debajo de su mínimo.
+      </p>
+    }
+  }
+</section>

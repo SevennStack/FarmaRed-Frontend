@@ -1,0 +1,134 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Guía visual</h1>
+  </div>
+
+  <section class="panel">
+    <h2>Colores</h2>
+    <ul class="colores">
+      @for (color of colores; track color.valor) {
+        <li>
+          <span class="muestra" [style.background]="color.valor"></span>
+          <strong>{{ color.nombre }}</strong>
+          <span>{{ color.uso }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Botones</h2>
+    <div class="acciones">
+      <button type="button" class="boton">Guardar</button>
+      <button type="button" class="boton boton-secundario">Cancelar</button>
+      <button type="button" class="boton boton-peligro" (click)="confirmacion.abrir()">
+        Dar de baja
+      </button>
+      <button type="button" class="boton" disabled>Guardando</button>
+    </div>
+    <app-confirmacion
+      #confirmacion
+      titulo="¿Dar de baja el producto?"
+      accion="Dar de baja"
+      (confirmado)="resultado.set('Confirmaste la operación.')"
+    >
+      Dejará de aparecer en las ventas.
+    </app-confirmacion>
+  </section>
+
+  <section class="panel">
+    <h2>Campos</h2>
+    <div class="formulario">
+      <app-campo para="ejemplo-nombre" etiqueta="Nombre" ayuda="Como aparece en la caja.">
+        <input id="ejemplo-nombre" />
+      </app-campo>
+      <div class="fila">
+        <app-campo
+          para="ejemplo-precio"
+          etiqueta="Precio"
+          error="El precio debe ser mayor que cero."
+        >
+          <input id="ejemplo-precio" value="0" inputmode="decimal" />
+        </app-campo>
+        <app-campo para="ejemplo-categoria" etiqueta="Categoría">
+          <select id="ejemplo-categoria">
+            <option>Analgésicos</option>
+            <option>Antibióticos</option>
+          </select>
+        </app-campo>
+      </div>
+      <label class="casilla"><input type="checkbox" checked /> Requiere receta</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Mensajes</h2>
+    @if (resultado()) {
+      <app-aviso>{{ resultado() }}</app-aviso>
+    }
+    <app-aviso>El producto se guardó.</app-aviso>
+    <app-aviso tipo="error">El código de producto ya existe.</app-aviso>
+  </section>
+
+  <section class="panel">
+    <h2>Tabla</h2>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="numero">Precio</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="opciones">Opciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Producto de ejemplo</th>
+            <td class="numero">Q15.00</td>
+            <td><span class="estado">Activo</span></td>
+            <td class="opciones">
+              <button type="button" class="enlace">Modificar</button>
+              <button type="button" class="enlace enlace-peligro">Dar de baja</button>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Otro producto</th>
+            <td class="numero">Q120.50</td>
+            <td><span class="estado estado-inactivo">Inactivo</span></td>
+            <td class="opciones"><button type="button" class="enlace">Modificar</button></td>
+          </tr>
+          <tr>
+            <th scope="row">Lote de ejemplo</th>
+            <td class="numero">Q15.00</td>
+            <td><span class="estado estado-peligro">Vencido</span></td>
+            <td class="opciones"><button type="button" class="enlace">Modificar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Dibujos y panel de detalle</h2>
+    <div class="con-detalle">
+      <div class="dibujos">
+        @for (dibujo of dibujos; track dibujo.dibujo) {
+          <app-ilustracion [dibujo]="dibujo.dibujo" [tono]="dibujo.tono" [escala]="dibujo.escala" />
+        }
+      </div>
+      <app-vitrina>
+        <app-ilustracion dibujo="caja" [cantidad]="2" [escala]="1.3" />
+        <h2>Producto de ejemplo</h2>
+        <dl class="ficha">
+          <div>
+            <dt>Precio</dt>
+            <dd>Q15.00</dd>
+          </div>
+        </dl>
+        <button type="button" class="boton boton-claro">Modificar</button>
+        <button type="button" class="boton boton-linea">Dar de baja</button>
+      </app-vitrina>
+    </div>
+  </section>
+</div>

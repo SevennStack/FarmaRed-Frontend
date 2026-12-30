@@ -1,0 +1,23 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Reportes</h1>
+    <p>Selecciona el reporte que quieres consultar.</p>
+  </div>
+  <div class="lista-reportes">
+    @for (reporte of reportes; track reporte.nombre) {
+      @if (reporte.ruta) {
+        <a class="reporte" [routerLink]="reporte.ruta">
+          <h2>{{ reporte.nombre }}</h2>
+          <p>{{ reporte.descripcion }}</p>
+          <span class="disponibilidad">Disponible · Abrir reporte</span>
+        </a>
+      } @else {
+        <article class="reporte no-disponible" aria-disabled="true">
+          <h2>{{ reporte.nombre }}</h2>
+          <p>{{ reporte.descripcion }}</p>
+          <span>Próximamente</span>
+        </article>
+      }
+    }
+  </div>
+</div>

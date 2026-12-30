@@ -1,0 +1,113 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>{{ id ? 'Modificar producto' : 'Registrar producto' }}</h1>
+  </div>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  <div class="con-detalle">
+    <form class="panel formulario" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      <div class="fila">
+        <app-campo
+          para="codigo"
+          etiqueta="Código"
+          ayuda="No se repite, por ejemplo MED-013."
+          [error]="errorDe(formulario.controls.codigo)"
+        >
+          <input id="codigo" formControlName="codigo" autocomplete="off" spellcheck="false" />
+        </app-campo>
+        <app-campo para="nombre" etiqueta="Nombre" [error]="errorDe(formulario.controls.nombre)">
+          <input id="nombre" formControlName="nombre" autocomplete="off" />
+        </app-campo>
+      </div>
+      <div class="fila">
+        <app-campo
+          para="presentacion"
+          etiqueta="Presentación"
+          ayuda="Por ejemplo, Caja de 20 tabletas."
+          [error]="errorDe(formulario.controls.presentacion)"
+        >
+          <input id="presentacion" formControlName="presentacion" autocomplete="off" />
+        </app-campo>
+        <app-campo
+          para="categoria"
+          etiqueta="Categoría"
+          [error]="errorDe(formulario.controls.categoria)"
+        >
+          <input id="categoria" formControlName="categoria" autocomplete="off" list="categorias" />
+          <datalist id="categorias">
+            @for (categoria of categorias(); track categoria) {
+              <option [value]="categoria"></option>
+            }
+          </datalist>
+        </app-campo>
+      </div>
+      <div class="fila">
+        <app-campo
+          para="precio"
+          etiqueta="Precio en quetzales"
+          [error]="errorDe(formulario.controls.precio)"
+        >
+          <input id="precio" formControlName="precio" inputmode="decimal" autocomplete="off" />
+        </app-campo>
+        <app-campo
+          para="existenciaMinima"
+          etiqueta="Existencia mínima"
+          ayuda="Avisa cuando una sucursal tenga menos unidades."
+          [error]="errorDe(formulario.controls.existenciaMinima)"
+        >
+          <input
+            id="existenciaMinima"
+            formControlName="existenciaMinima"
+            inputmode="numeric"
+            autocomplete="off"
+          />
+        </app-campo>
+      </div>
+      <label class="casilla">
+        <input type="checkbox" formControlName="requiereReceta" /> Requiere receta
+      </label>
+      <div class="acciones">
+        <button type="submit" class="boton" [disabled]="enviando()">
+          {{ id ? 'Guardar cambios' : 'Registrar producto' }}
+        </button>
+        <a class="boton boton-secundario" routerLink="/productos">Cancelar</a>
+      </div>
+    </form>
+    <app-vitrina>
+      <app-ilustracion
+        [dibujo]="dibujoDe(vista())"
+        [tono]="tonoDe(vista())"
+        [cantidad]="2"
+        [escala]="1.3"
+      />
+      <p>Vista previa</p>
+      <div>
+        <h2>{{ vista().nombre || 'Nombre del producto' }}</h2>
+        <p>{{ vista().presentacion || 'Presentación' }}</p>
+      </div>
+      <dl class="ficha">
+        <div>
+          <dt>Código</dt>
+          <dd>{{ vista().codigo || 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Categoría</dt>
+          <dd>{{ vista().categoria || 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Precio</dt>
+          <dd>{{ vista().precio ? 'Q' + vista().precio : 'Pendiente' }}</dd>
+        </div>
+        <div>
+          <dt>Requiere receta</dt>
+          <dd>{{ vista().requiereReceta ? 'Sí' : 'No' }}</dd>
+        </div>
+        <div>
+          <dt>Existencia mínima</dt>
+          <dd>{{ vista().existenciaMinima || 'Pendiente' }}</dd>
+        </div>
+      </dl>
+    </app-vitrina>
+  </div>
+</div>

@@ -1,0 +1,217 @@
+:host {
+  --margen: max(2.5rem, calc(50% - 45rem));
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.saltar {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border: 0;
+  border-radius: var(--capsula);
+  font: inherit;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+/* El estante va detrás de todo: oscuro arriba, y apenas visible al final de la página */
+.fondo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+}
+
+.fondo img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  object-fit: cover;
+}
+
+.arriba {
+  position: relative;
+  height: var(--alto-del-fondo);
+  background: var(--petroleo-oscuro);
+}
+
+.arriba img {
+  height: 100%;
+  object-position: 50% 32%;
+}
+
+.arriba::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(8 71 69 / 96%) 4.5rem, rgb(8 71 69 / 0%) 8rem),
+    linear-gradient(90deg, rgb(8 71 69 / 94%) 15%, rgb(8 71 69 / 72%) 55%, rgb(8 71 69 / 35%));
+}
+
+.abajo {
+  height: 28rem;
+  object-position: bottom;
+  opacity: 0.16;
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 4.75rem;
+  padding: 0.75rem var(--margen);
+  color: #fff;
+}
+
+.logo {
+  flex: none;
+  width: 11rem;
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+}
+
+.abrir {
+  display: none;
+}
+
+.menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  color: #fff;
+  border-radius: var(--capsula);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+nav a.actual {
+  color: var(--petroleo);
+  background: #fff;
+  font-weight: 700;
+}
+
+.usuario {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.usuario p {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+main {
+  min-width: 0;
+  padding: 0 var(--margen) 3rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+@media (max-width: 75rem) {
+  :host {
+    --margen: 1rem;
+  }
+
+  header {
+    position: relative;
+    justify-content: space-between;
+    min-height: 4rem;
+  }
+
+  .logo {
+    width: 8.5rem;
+  }
+
+  .abrir {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    color: #fff;
+    background: transparent;
+    border: 2px solid var(--menta);
+    border-radius: var(--capsula);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .menu {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    right: var(--margen);
+    left: var(--margen);
+    display: none;
+    gap: 1.25rem;
+    padding: 1rem;
+    background: var(--petroleo);
+    border: 1px solid var(--menta);
+    border-radius: var(--redondeo-panel);
+  }
+
+  .menu.abierto {
+    display: grid;
+    justify-content: stretch;
+  }
+
+  nav ul {
+    display: grid;
+  }
+
+  .usuario {
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--menta);
+  }
+
+  .usuario .boton {
+    flex: none;
+  }
+
+  .arriba::after {
+    background: rgb(8 71 69 / 82%);
+  }
+}

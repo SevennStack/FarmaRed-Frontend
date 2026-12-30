@@ -1,0 +1,177 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Existencias</h1>
+  </div>
+
+  <section class="panel">
+    <h2>Consultar por producto o sucursal</h2>
+    @if (error()) {
+      <app-aviso tipo="error">{{ error() }}</app-aviso>
+    }
+    @if (cargandoCatalogos()) {
+      <p role="status">Cargando productos y sucursales…</p>
+    } @else {
+      <form class="filtros filtros-existencias" (ngSubmit)="consultar()">
+        <app-campo para="producto" etiqueta="Producto">
+          <select
+            id="producto"
+            name="productoId"
+            [(ngModel)]="productoId"
+            (ngModelChange)="cambiarFiltros()"
+            [disabled]="consultando()"
+          >
+            <option [ngValue]="null">Todos los productos</option>
+            @for (producto of productos(); track producto.id) {
+              <option [ngValue]="producto.id">
+                {{ producto.codigo }} — {{ producto.nombre }} — {{ producto.presentacion }}
+              </option>
+            }
+          </select>
+        </app-campo>
+
+        <app-campo para="sucursal" etiqueta="Sucursal">
+          <select
+            id="sucursal"
+            name="sucursalId"
+            [(ngModel)]="sucursalId"
+            (ngModelChange)="cambiarFiltros()"
+            [disabled]="consultando()"
+          >
+            <option [ngValue]="null">Todas las sucursales</option>
+            @for (sucursal of sucursales(); track sucursal.id) {
+              <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
+            }
+          </select>
+        </app-campo>
+
+        <button
+          type="submit"
+          class="boton boton-consultar"
+          [disabled]="consultando() || (productoId === null && sucursalId === null)"
+        >
+          {{ consultando() ? 'Consultando…' : 'Consultar' }}
+        </button>
+      </form>
+    }
+  </section>
+
+  @if (resultados(); as resultados) {
+    <section class="panel">
+      <h2>Resultados</h2>
+      @if (resultados.length) {
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Presentación</th>
+                <th scope="col">Sucursal</th>
+                <th scope="col" class="numero">Unidades disponibles</th>
+                <th scope="col" class="numero">Unidades vencidas</th>
+                <th scope="col">Detalle de lotes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (
+                existencia of resultados;
+                track existencia.productoId + '-' + existencia.sucursalId
+              ) {
+                <tr class="fila-existencia">
+                  <th scope="row">
+                    {{ existencia.producto }}
+                    <span class="detalle">{{ existencia.codigo }}</span>
+                  </th>
+                  <td>{{ existencia.presentacion }}</td>
+                  <td>{{ existencia.sucursal }}</td>
+                  <td class="numero">
+                    <span [class.cantidad-disponible]="existencia.disponibles > 0">
+                      {{ existencia.disponibles }}
+                    </span>
+                  </td>
+                  <td class="numero">
+                    <span [class.cantidad-vencida]="existencia.vencidas > 0">
+                      {{ existencia.vencidas }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (existencia.lotes.length) {
+                      <button
+                        type="button"
+                        class="enlace boton-expandir"
+                        [attr.aria-expanded]="estaExpandido(existencia)"
+                        [attr.aria-controls]="
+                          'detalle-lotes-' + existencia.productoId + '-' + existencia.sucursalId
+                        "
+                        (click)="alternarDetalle(existencia)"
+                      >
+                        @if (estaExpandido(existencia)) {
+                          Ocultar lotes
+                        } @else {
+                          Ver {{ existencia.lotes.length }}
+                          {{ existencia.lotes.length === 1 ? 'lote' : 'lotes' }}
+                        }
+                      </button>
+                    } @else {
+                      <span>No hay lotes</span>
+                    }
+                  </td>
+                </tr>
+                @if (existencia.lotes.length) {
+                  <tr class="fila-detalle" [hidden]="!estaExpandido(existencia)">
+                    <td colspan="6">
+                      <div
+                        class="tabla tabla-lotes"
+                        role="region"
+                        tabindex="0"
+                        [id]="
+                          'detalle-lotes-' + existencia.productoId + '-' + existencia.sucursalId
+                        "
+                        [attr.aria-label]="
+                          'Detalle de lotes de ' +
+                          existencia.producto +
+                          ' en ' +
+                          existencia.sucursal
+                        "
+                      >
+                        <table>
+                          <thead>
+                            <tr>
+                              <th scope="col">Número de lote</th>
+                              <th scope="col" class="numero">Cantidad</th>
+                              <th scope="col">Vencimiento</th>
+                              <th scope="col" class="numero">Costo unitario</th>
+                              <th scope="col">Proveedor</th>
+                              <th scope="col">Estado</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (lote of existencia.lotes; track lote.id) {
+                              <tr>
+                                <th scope="row">{{ lote.numero }}</th>
+                                <td class="numero">{{ lote.cantidad }}</td>
+                                <td>{{ lote.fechaVencimiento }}</td>
+                                <td class="numero">Q {{ lote.costo | number: '1.2-2' }}</td>
+                                <td>{{ lote.proveedor }}</td>
+                                <td>
+                                  <span class="estado" [class.estado-peligro]="lote.vencido">
+                                    {{ lote.vencido ? 'Vencido' : 'Vigente' }}
+                                  </span>
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p role="status" class="vacio">No hay resultados para los filtros seleccionados.</p>
+      }
+    </section>
+  }
+</div>

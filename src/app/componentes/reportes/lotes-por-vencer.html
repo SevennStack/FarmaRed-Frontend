@@ -1,0 +1,109 @@
+<div class="pagina">
+  <div class="titulo">
+    <h1>Reporte de lotes por vencer</h1>
+    <p class="descripcion">Sin fechas se muestran los que vencen en los próximos 30 días.</p>
+  </div>
+  <form class="filtros panel" (submit)="$event.preventDefault(); aplicar()">
+    <div class="campos">
+      <label for="sucursal">
+        Sucursal
+        <select id="sucursal" [value]="sucursalId()" (change)="sucursalId.set(+valorDe($event))">
+          <option value="0">Todas</option>
+          @for (sucursal of sucursales(); track sucursal.id) {
+            <option [value]="sucursal.id">{{ sucursal.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label for="fecha-desde">
+        Vence desde
+        <input
+          id="fecha-desde"
+          type="date"
+          [value]="fechaDesde()"
+          (input)="fechaDesde.set(valorDe($event))"
+        />
+      </label>
+      <label for="fecha-hasta">
+        Vence hasta
+        <input
+          id="fecha-hasta"
+          type="date"
+          [value]="fechaHasta()"
+          (input)="fechaHasta.set(valorDe($event))"
+        />
+      </label>
+    </div>
+    <div class="acciones-filtros">
+      <button type="submit" class="boton" [disabled]="cargando()">Aplicar filtros</button>
+      <button
+        type="button"
+        class="boton boton-secundario"
+        [disabled]="cargando()"
+        (click)="restablecer()"
+      >
+        Restablecer
+      </button>
+    </div>
+  </form>
+  @if (error()) {
+    <app-aviso tipo="error">{{ error() }}</app-aviso>
+  }
+  @if (cargando()) {
+    <p role="status">Cargando lotes…</p>
+  } @else if (reporte(); as reporte) {
+    <section class="panel">
+      @if (reporte.contenido.length) {
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Vence</th>
+                <th scope="col" class="extra">Sucursal</th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="extra">Lote</th>
+                <th scope="col" class="numero extra">Cantidad</th>
+                <th scope="col" class="extra">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lote of reporte.contenido; track lote.id) {
+                @let vencido = lote.estado === 'VENCIDO';
+                <tr>
+                  <td class="codigo">
+                    {{ lote.fechaVencimiento | date: 'dd/MM/yyyy' }}
+                    <span class="detalle compacta">{{ vencido ? 'Vencido' : 'Por vencer' }}</span>
+                  </td>
+                  <td class="extra">{{ lote.sucursal }}</td>
+                  <th scope="row">
+                    {{ lote.producto }}
+                    <span class="detalle compacta">{{ lote.sucursal }}</span>
+                    <span class="detalle compacta">Lote {{ lote.numero }}</span>
+                    <span class="detalle compacta">Cantidad: {{ lote.cantidad }}</span>
+                  </th>
+                  <td class="codigo extra">{{ lote.numero }}</td>
+                  <td class="numero extra">{{ lote.cantidad }}</td>
+                  <td class="extra">
+                    <span class="estado" [class.estado-peligro]="vencido">{{
+                      vencido ? 'Vencido' : 'Por vencer'
+                    }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (reporte.totalPaginas > 1) {
+          <app-paginacion
+            [pagina]="reporte.pagina"
+            [totalPaginas]="reporte.totalPaginas"
+            [totalElementos]="reporte.totalElementos"
+            [tamanio]="tamanioPagina"
+            (cambiar)="cargar($event)"
+          />
+        }
+      } @else {
+        <p role="status" class="vacio">No hay lotes por vencer para los filtros seleccionados.</p>
+      }
+    </section>
+  }
+</div>
