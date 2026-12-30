@@ -21,7 +21,7 @@ describe('Estructura', () => {
   // HU-01 C1 y HU-03 C1
   it.each<[Rol, string[]]>([
     ['CAJERO', ['Inicio', 'Nueva venta', 'Cierre de turno']],
-    ['BODEGUERO', ['Inicio', 'Recepción de mercadería', 'Lotes', 'Traslados']],
+    ['BODEGUERO', ['Inicio', 'Lotes', 'Traslados']],
     ['GERENTE', ['Inicio', 'Existencias', 'Alertas', 'Ventas', 'Traslados']],
     [
       'ADMINISTRADOR_GENERAL',

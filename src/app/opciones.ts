@@ -54,13 +54,6 @@ export const OPCIONES: Opcion[] = [
     dibujo: 'recibo',
     tono: 'verde',
   },
-  {
-    texto: 'Recepción de mercadería',
-    ruta: '/recepcion',
-    roles: ['BODEGUERO'],
-    dibujo: 'proveedor',
-    tono: 'menta',
-  },
   { texto: 'Lotes', ruta: '/lotes', roles: ['BODEGUERO'], dibujo: 'caja', tono: 'coral' },
   {
     texto: 'Existencias',
